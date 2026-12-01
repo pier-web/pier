@@ -1,309 +1,536 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sky" data-buttons="arrow" data-motion>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pier — turn your site into a desktop app</title>
-<meta name="description" content="Pier turns a site with a web app manifest into a desktop app. Nothing to package, nothing to sign, nothing to submit: you deploy your site and the app follows.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pier: a desktop runtime for web apps on macOS and Windows</title>
+<meta name="description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices. Free, version 0.8.0.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pier: a desktop runtime for web apps on macOS and Windows">
+<meta property="og:description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0B1315">
-<link rel="icon" href="icon.png">
+<meta name="theme-color" content="#ffffff">
+<!-- <link rel="canonical" href="https://pier.bythe.net/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #ffffff; --p-surface: #f4f4f4; --p-ink: #111111; --p-muted: #6b6b6b;
+  --p-accent: #1a4be0; --p-accent-ink: #ffffff; --p-action: #1a4be0; --p-action-ink: #ffffff;
+  --p-inv-bg: #111111; --p-inv-surface: #1e1e1e; --p-inv-ink: #ffffff; --p-inv-muted: #9a9a9a;
+  --p-inv-accent: #ffffff; --p-inv-accent-ink: #111111; --p-inv-action: #ffffff; --p-inv-action-ink: #111111;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+  --ly-scale: 0.97;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/doc/fragment.css">
+<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="assets/ui/files/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="assets/ui/code/fragment.css">
+<link rel="stylesheet" href="assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
+<link rel="modulepreload" href="assets/moments/pinned-chapters/moment.js">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- type: software (site-kind software): a free desktop runtime for web apps; buyer: web developers and site owners
+     deal: hero split, nav nav-mega, close close-type, footer footer-columns, rhythm dark-band (#new), buttons arrow,
+           mark ring (replaced by the client's own icon), palette white-link-blue, type geist (epilogue and manrope, dealt first, fail hero-lines: epilogue sets the real h1 on 4 lines at 1024), radius sharp,
+           lit ground sky, grounds bg-halo (#app) and bg-band (#faq), effect grain-gradient in the hero frame,
+           card grounds: none fit (effects.mjs pick), the panels take the lit ground plain
+     moments: liquid-type on the #statement headline (the one claim worth touching: a deploy is the release),
+              pinned-chapters in #new (three changes of 0.8.0 shown one at a time beside one frame)
+     example in the UI: a marketplace seller's warehouse app (scanner over HID, labels on a thermal printer,
+     transfer documents signed with a GOST certificate) -->
 
-<header class="masthead">
-  <span class="wordmark">Pier</span>
-  <nav>
-    <a href="#difference">Vs. a PWA</a>
-    <a href="#nothing">No app to build</a>
-    <a href="#users">For your users</a>
-    <a href="#code">For your code</a>
-    <a href="reference.html">Reference</a>
-    <a href="https://github.com/roman-yerin/pier">GitHub</a>
-  </nav>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><img src="assets/pier-icon-64.png" alt="" width="24" height="24">Pier</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#app">Example</a></div>
+      <div class="nav__item">
+        <a class="nav__link" href="#bridge">Bridge <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Devices</p>
+              <a href="#bridge">Serial and USB<span>Ports the person picks</span></a>
+              <a href="#bridge">HID and Bluetooth LE<span>Scanners, scales, sensors</span></a>
+              <a href="#new">Printers<span>Raw bytes to a label printer</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Documents</p>
+              <a href="#bridge">Files<span>System open and save panels</span></a>
+              <a href="#new">Signatures<span>GOST, the PIN typed in Pier</span></a>
+              <a href="#bridge">Notifications<span>Buttons and a reply field</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="#new">
+              <div class="panel"><img class="frame__img" src="assets/pier-home-820.png" alt="The Pier window with two installed apps" width="820" height="252" loading="lazy"></div>
+              <span class="t-card">Pier 0.8.0</span>
+              <span class="t-small muted">GOST signatures and raw printing</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#new">Changes</a></div>
+      <div class="nav__item"><a class="nav__link" href="#code">Setup</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+      <div class="nav__item"><a class="nav__link" href="reference.html">Reference</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="https://github.com/roman-yerin/pier/releases/latest/download/Pier.dmg" data-download>Download Pier</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
 </header>
 
-<main>
-
-<!-- Продукт показан на самой странице: герой сидит в окне приложения,
-     с настоящим титлбаром и кнопками окна. Это графика, которая что-то
-     утверждает, а не украшает. -->
-<section class="hero">
-  <div class="hero-titlebar" aria-hidden="true">
-    <span class="lights"><i></i><i></i><i></i></span>
-    <span class="hero-tab">Your site</span>
-  </div>
-  <div class="hero-body">
-    <h1>Your site is the desktop app</h1>
-    <p class="lede">
-      Pier is a small runtime on the person’s Mac. It reads the web app manifest
-      you already ship and opens your site in a window of its own, with the files,
-      ports and devices a browser keeps out of reach.
-    </p>
-    <div class="actions">
-      <a class="button primary" href="https://github.com/roman-yerin/pier/releases/latest/download/Pier.dmg" data-download>Download Pier</a>
-      <a class="button" href="#ship">See what you write</a>
-    </div>
-    <p class="fineprint" id="fineprint">0.5.0, macOS 14 and later, 3.2 MB</p>
-  </div>
-</section>
-
-<!-- Первое возражение читателя: «мой сайт и так ставится из браузера».
-     Ответ обязан стоять сразу за героем и быть честным: не «лучше», а другое —
-     и там, где у браузеров есть свой ответ (WebSerial, File System Access),
-     это названо вслух. -->
-<section id="difference" class="spine">
-  <h2>You can already install a PWA</h2>
-  <p class="section-lede">
-    Chrome and Safari put your site in a window without tabs, and for many sites
-    that is enough. It is still the browser, so what your page can reach depends
-    on which one the person opened. This is what changes when Pier opens the same
-    site instead.
-  </p>
-
-  <table class="versus">
-    <thead>
-      <tr>
-        <td></td>
-        <th scope="col">Installed from the browser</th>
-        <th scope="col">Opened by Pier</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th scope="row">Hardware</th>
-        <td>Chromium only, and it refuses whole classes of device outright;
-            Safari and Firefox have none of it</td>
-        <td>Real serial ports, USB endpoints, HID reports, Bluetooth LE and MIDI —
-            what a native app gets, minus input devices and security keys</td>
-      </tr>
-      <tr>
-        <th scope="row">Network</th>
-        <td>Fetch under CORS, WebSocket</td>
-        <td>Fetch without CORS, TCP, TLS, UDP, Bonjour</td>
-      </tr>
-      <tr>
-        <th scope="row">Files</th>
-        <td>A sandbox in Chrome, uploads in Safari</td>
-        <td>System panels, and what was picked stays readable</td>
-      </tr>
-      <tr>
-        <th scope="row">Closed window</th>
-        <td>The page stops</td>
-        <td>Audio, sockets and notifications keep going</td>
-      </tr>
-      <tr>
-        <th scope="row">Secrets</th>
-        <td><code>localStorage</code></td>
-        <td>Keychain, behind Touch ID</td>
-      </tr>
-      <tr>
-        <th scope="row">Menus</th>
-        <td>The browser’s</td>
-        <td>Your own menu bar, Dock menu and global shortcuts</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <p class="note">The trade is the install: a PWA needs the browser people
-    already have, a Pier app needs Pier first.</p>
-</section>
-
-<!-- Первое, что нужно знать человеку с сайтом: работы по упаковке нет вовсе.
-     Это и есть довод, а ключи манифеста — подробность, и лежат ниже. -->
-<section id="nothing" class="nothing">
-  <h2>Nothing to build, nothing to ship</h2>
-  <div class="claims">
-    <article>
-      <h3 class="plain">No bundle</h3>
-      <p>No Electron, no Chromium in your download, no build pipeline for a
-         second target. Pier is 3.2 MB and already on the person’s machine; the
-         app it makes is a shortcut to your site with native powers.</p>
-    </article>
-    <article>
-      <h3 class="plain">No certificate, no store</h3>
-      <p>No developer account, no notarization, no review, no yearly fee. The
-         app is built and signed on the person’s own machine, so it opens
-         without warnings.</p>
-    </article>
-    <article>
-      <h3 class="plain">No second release train</h3>
-      <p>Ship as usual. The app loads your site, so a deploy reaches everyone at
-         once — no version to bump, no update to push, nobody stuck on an old
-         build.</p>
-    </article>
-  </div>
-</section>
-
-<section id="users" class="spine">
-  <h2>What your users get</h2>
-
-  <article class="row">
-    <div class="row-source">
-      <h3 class="plain">A window, not a tab</h3>
-      <p>Tabs, the address bar and someone else’s buttons go away, and the page
-         runs the same code it always did. It gets a real titlebar, a menu bar of
-         its own and keyboard shortcuts that work even when the window is hidden.</p>
-      <p>A link outside your scope opens in the browser, so the app stays your
-         app.</p>
-    </div>
-    <!-- Единственное движение на странице: браузерная обвязка уходит, остаётся окно. -->
-    <div class="row-result stage" aria-hidden="true">
-      <div class="frame">
-        <div class="chrome-browser">
-          <div class="tabs"><span class="tab active">App</span><span class="tab"></span><span class="tab"></span></div>
-          <div class="urlbar"><span class="lock"></span><span class="bar w50"></span></div>
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <p class="hero__kicker"><span data-dl-note>Version 0.8.0 for macOS 14 and later, 6.7 MB</span></p>
+        <h1 id="hero-h">A desktop runtime for your web app</h1>
+        <p class="hero__lead">Pier reads the manifest your site already ships and opens it as an app on macOS and Windows, with the files, ports and devices a browser keeps out of reach.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="https://github.com/roman-yerin/pier/releases/latest/download/Pier.dmg" data-download>Download Pier<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--secondary" href="reference.html">Read the reference</a>
         </div>
-        <div class="chrome-app">
-          <span class="lights"><i></i><i></i><i></i></span>
-          <span class="app-name">App</span>
+      </div>
+      <!-- the page's one effect: grain-gradient on the lit sky palette, behind the warehouse app's packing window -->
+      <div class="hero__media frame span-6 start-7" data-fx="grain-gradient" data-fx-seed="8" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","muted":"#5d6873","accent":"#3f6a92"}' data-fx-params='{"calm":0.2,"calmX":0.6,"calmY":0.55,"tint":0.6,"contrast":0.55}' style="--calm-k:0%" role="img" aria-label="A seller's warehouse app opened by Pier: orders to pack, their labels printing on a thermal printer">
+        <div class="stage stage--fade-br">
+          <div class="at-corner" style="--ax:48px;--ay:56px;width:640px" data-ui-still>
+            <div class="ui ui-panel ui-win" data-ui="window" data-open="To pack" data-work="Printing" data-done="Label printed" aria-hidden="true">
+              <div class="ui-win__bar">
+                <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="ui-win__crumb"><svg class="ui-brand" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2 4.8 8 2l6 2.8v6.4L8 14l-6-2.8z"/><path d="M2 4.8 8 7.6l6-2.8M8 7.6V14"/></svg>Warehouse <i>/</i> <b>Packing</b></span>
+                <span class="ui-spacer"></span>
+                <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Scan or search</span><span class="ui-kbd">/</span></span>
+              </div>
+              <div class="ui-win__body">
+                <nav class="ui-win__side" aria-hidden="true">
+                  <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2 4.8 8 2l6 2.8v6.4L8 14l-6-2.8z"/></svg>Packing<em>9</em></span>
+                  <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 6V2.5h8V6M4 11.5H2.5V6.5h11v5H12M4.5 9.5h7v4h-7z"/></svg>Labels</span>
+                  <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>Documents<em>3</em></span>
+                  <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2.5v2.8h2.8"/></svg>Returns</span>
+                  <span class="ui-win__label">Pickup</span>
+                  <span class="ui-win__nav"><span class="ui-win__hash">#</span>Courier, 14:00</span>
+                </nav>
+                <div class="ui-win__main">
+                  <div class="ui-win__cols" aria-hidden="true"><span>Order</span><span>Item</span><span>Status</span><span>Age</span></div>
+                  <ul class="ui-win__rows">
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">KT</span><span class="ui-win__who">Order 51207</span><span class="ui-win__sub">Kettle, 1.7 l</span><span class="ui-win__st is-done" data-st>Label printed</span><span class="ui-win__age">3m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">LM</span><span class="ui-win__who">Order 51211</span><span class="ui-win__sub">Desk lamp, black</span><span class="ui-win__st is-you" data-st>Printing</span><span class="ui-win__age">1m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">TW</span><span class="ui-win__who">Order 51214</span><span class="ui-win__sub">Towels, set of 3</span><span class="ui-win__st" data-st>To pack</span><span class="ui-win__age">6m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">HD</span><span class="ui-win__who">Order 51218</span><span class="ui-win__sub">Hair dryer</span><span class="ui-win__st" data-st>To pack</span><span class="ui-win__age">9m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">MG</span><span class="ui-win__who">Order 51220</span><span class="ui-win__sub">Mugs, set of 2</span><span class="ui-win__st" data-st>To pack</span><span class="ui-win__age">12m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">BL</span><span class="ui-win__who">Order 51223</span><span class="ui-win__sub">Blender, 600 W</span><span class="ui-win__st" data-st>To pack</span><span class="ui-win__age">15m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">PL</span><span class="ui-win__who">Order 51226</span><span class="ui-win__sub">Pillow, 50 × 70</span><span class="ui-win__st" data-st>To pack</span><span class="ui-win__age">17m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">CB</span><span class="ui-win__who">Order 51229</span><span class="ui-win__sub">Cutting board</span><span class="ui-win__st" data-st>To pack</span><span class="ui-win__age">19m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">TH</span><span class="ui-win__who">Order 51231</span><span class="ui-win__sub">Thermos, 0.5 l</span><span class="ui-win__st" data-st>To pack</span><span class="ui-win__age">22m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">FP</span><span class="ui-win__who">Order 51234</span><span class="ui-win__sub">Frying pan, 28 cm</span><span class="ui-win__st" data-st>To pack</span><span class="ui-win__age">26m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">SC</span><span class="ui-win__who">Order 51236</span><span class="ui-win__sub">Scales, kitchen</span><span class="ui-win__st" data-st>To pack</span><span class="ui-win__age">31m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">LB</span><span class="ui-win__who">Order 51240</span><span class="ui-win__sub">Lunch box</span><span class="ui-win__st" data-st>To pack</span><span class="ui-win__age">34m</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="page">
-          <div class="page-side"><span class="bar w70"></span><span class="bar w50"></span><span class="bar w60"></span><span class="bar w40"></span></div>
-          <div class="page-main"><div class="art"></div><span class="bar w80"></span><span class="bar w60"></span></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- app-frame: the same warehouse app's documents beside the open transfer document, signed in Pier -->
+  <section class="section bg-halo" id="app" aria-labelledby="app-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <h2 class="span-5" id="app-h">A seller’s warehouse app, built from a website</h2>
+        <div class="span-6 start-7 stack-4">
+          <p class="muted">The barcode scanner types into the page, the label goes to the thermal printer and the transfer document is signed, all from the site’s own JavaScript.</p>
+          <a class="link" href="#bridge">See what the bridge reaches</a>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="The warehouse app's list of transfer documents beside document 1184, signed with a qualified GOST certificate" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="To sign" data-work="Signing" data-done="Signed" data-ui-still aria-hidden="true">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb"><svg class="ui-brand" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2 4.8 8 2l6 2.8v6.4L8 14l-6-2.8z"/><path d="M2 4.8 8 7.6l6-2.8M8 7.6V14"/></svg>Warehouse <i>/</i> <b>Documents</b></span>
+              <span class="ui-spacer"></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2 4.8 8 2l6 2.8v6.4L8 14l-6-2.8z"/></svg>Packing<em>9</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 6V2.5h8V6M4 11.5H2.5V6.5h11v5H12M4.5 9.5h7v4h-7z"/></svg>Labels</span>
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>Documents<em>3</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2.5v2.8h2.8"/></svg>Returns</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Document</span><span>Order</span><span>Status</span><span>Age</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">TD</span><span class="ui-win__who">Transfer 1184</span><span class="ui-win__sub">Order 51207 · 3 items</span><span class="ui-win__st is-you" data-st>Signing</span><span class="ui-win__age">now</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">TD</span><span class="ui-win__who">Transfer 1185</span><span class="ui-win__sub">Order 51211 · 1 item</span><span class="ui-win__st" data-st>To sign</span><span class="ui-win__age">2m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">TD</span><span class="ui-win__who">Transfer 1186</span><span class="ui-win__sub">Order 51214 · 2 items</span><span class="ui-win__st" data-st>To sign</span><span class="ui-win__age">5m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">TD</span><span class="ui-win__who">Transfer 1181</span><span class="ui-win__sub">Order 51190 · 4 items</span><span class="ui-win__st is-done" data-st>Signed</span><span class="ui-win__age">1h</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">TD</span><span class="ui-win__who">Transfer 1180</span><span class="ui-win__sub">Order 51186 · 1 item</span><span class="ui-win__st is-done" data-st>Signed</span><span class="ui-win__age">1h</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">TD</span><span class="ui-win__who">Transfer 1179</span><span class="ui-win__sub">Order 51181 · 2 items</span><span class="ui-win__st is-done" data-st>Signed</span><span class="ui-win__age">2h</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">TD</span><span class="ui-win__who">Transfer 1178</span><span class="ui-win__sub">Order 51177 · 6 items</span><span class="ui-win__st is-done" data-st>Signed</span><span class="ui-win__age">2h</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">TD</span><span class="ui-win__who">Transfer 1177</span><span class="ui-win__sub">Order 51170 · 1 item</span><span class="ui-win__st is-done" data-st>Signed</span><span class="ui-win__age">3h</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">TD</span><span class="ui-win__who">Transfer 1176</span><span class="ui-win__sub">Order 51168 · 2 items</span><span class="ui-win__st is-done" data-st>Signed</span><span class="ui-win__age">3h</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-doc" data-ui="doc" aria-hidden="true">
+            <article class="ui-doc__page">
+              <div class="ui-doc__label">Transfer document 1184</div>
+              <div class="ui-doc__title">Order 51207 to the marketplace warehouse</div>
+              <div class="ui-doc__text">Signed by the seller with a <mark class="ui-doc__mark is-on">qualified GOST certificate</mark>, as a CAdES signature attached to the file.</div>
+              <div class="ui-doc__text">Kettle, 1.7 litres, 1 piece. Desk lamp, black, 1 piece. Towels, set of 3, 1 piece.</div>
+              <div class="ui-doc__text">Packed and labelled at the seller’s warehouse. <mark class="ui-doc__mark" data-kind="Printed" data-msg="Label sent as TSPL straight to the thermal printer." data-where="epwa.printer, permission printers">Shipping label 51207</mark> printed without a print dialog.</div>
+              <div class="ui-doc__text">Handed to the courier at the 14:00 pickup with two other orders from the same batch.</div>
+              <div class="ui-doc__text">Each item was scanned at the packing table with a USB barcode scanner read over HID.</div>
+              <div class="ui-doc__text">The buyer receives the document with the order and signs on their side.</div>
+              <div class="ui-doc__text">The signature file sits next to the document in the order’s folder, picked once through the system save panel.</div>
+              <div class="ui-doc__text">Returns against this order open a new transfer document with the same numbers.</div>
+            </article>
+            <aside class="ui-doc__note ui-panel is-on" aria-live="polite">
+              <div class="ui-doc__kind"><span class="ui-doc__dot"></span><span data-doc-kind>Signed</span></div>
+              <div class="ui-doc__msg" data-doc-msg>The PIN was typed in Pier’s own window and never reached the page.</div>
+              <div class="ui-doc__where" data-doc-where>epwa.sign, permission signature</div>
+            </aside>
+          </div>
         </div>
       </div>
     </div>
-  </article>
+  </section>
 
-  <article class="row">
-    <div class="row-source">
-      <h3 class="plain">An app that keeps running</h3>
-      <p>Closing the window does not kill it: audio keeps playing, connections
-         stay up, notifications still arrive. Sign-ins survive quitting, and the
-         first launch opens on the page the person was reading in the tab.</p>
+  <!-- liquid-type: the statement headline ripples under the pointer; the three facts under it stand still -->
+  <section class="section" id="statement" aria-labelledby="statement-h">
+    <div class="wrap">
+      <div data-moment="liquid-type">
+        <h2 class="mo-lt__type" id="statement-h">Your deploy is the release</h2>
+      </div>
+      <p class="t-lead statement__lead">The app Pier makes is a shortcut to your site with native access. There is no second product to build, sign and ship.</p>
+      <div class="grid statement__cols">
+        <div class="span-4 stack-2">
+          <h3 class="t-card">Pier ships without Chromium</h3>
+          <p>No Electron or Chromium in your download, and no build pipeline for a second target.</p>
+        </div>
+        <div class="span-4 stack-2">
+          <h3 class="t-card">Pier needs no certificate from you</h3>
+          <p>No developer account, notarization, store or review for you. Pier builds the app on the person’s machine.</p>
+        </div>
+        <div class="span-4 stack-2">
+          <h3 class="t-card">Desktop apps update with your site</h3>
+          <p>The app loads your pages, so a deploy reaches every installed copy at once.</p>
+        </div>
+      </div>
     </div>
-    <figure class="row-result">
-      <img src="pier-home.png" alt="The Pier window listing two installed apps" width="1400" height="430">
-      <figcaption>Apps land in <code>~/Applications/Pier</code>, so Spotlight and
-        Launchpad find them like any other. Removing one is dragging it to the
-        Trash.</figcaption>
-    </figure>
-  </article>
-</section>
+  </section>
 
-<section id="code" class="spine">
-  <h2>What your code gets</h2>
-  <p class="section-lede">
-    <code>window.epwa</code> appears only inside the app, so the same code still
-    runs in any browser. Declare what you need in the manifest; anything you did
-    not declare answers with an error, even when your code asks for it.
-  </p>
+  <!-- features-2x2 on the lit ground: the diagram pulses on screen one, the files loop on screen two -->
+  <section class="section g2" id="bridge" aria-labelledby="bridge-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="bridge-h">What your page can reach. <span class="muted">160 methods and 50 events, each behind a permission.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3>Web apps get only what they declare</h3>
+            <p>List permissions under epwa in the manifest. A call to anything undeclared answers with an error.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax:32px;--ay:48px;width:400px" data-ui-still>
+                <div class="ui ui-panel ui-toggles" data-ui="toggles" aria-hidden="true">
+                  <div class="ui-head">
+                    <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></svg>
+                    <div class="ui-title">manifest.webmanifest</div>
+                    <span class="ui-spacer"></span>
+                    <div class="ui-meta" data-tg-count>4 of 5 on</div>
+                  </div>
+                  <ul class="ui-toggles__list">
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">hid</span><span class="ui-tg__sub">The barcode scanner the person picks</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="hid" tabindex="-1"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">printers</span><span class="ui-tg__sub">Raw bytes to a label printer</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="printers" tabindex="-1"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">signature</span><span class="ui-tg__sub">GOST signing, the PIN typed in Pier</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="signature" tabindex="-1"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">files</span><span class="ui-tg__sub">Open and save through system panels</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="files" tabindex="-1"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">network</span><span class="ui-tg__sub">Sockets, TLS and mDNS</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="network" tabindex="-1"><i></i></button></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3>Pier talks to the device the person picks</h3>
+            <p>Serial, USB, HID, Bluetooth LE and MIDI through the system chooser. Keyboards and security keys stay out.</p>
+            <div class="panel">
+              <div class="dg" data-diagram='{"layout":"hub","alt":"window.epwa reaches serial ports, USB, HID scanners, Bluetooth LE, MIDI and printers the person picks.","center":{"label":"window.epwa","icon":"ui:braces"},"spokes":[{"label":"Serial","icon":"ui:cable"},{"label":"USB","icon":"ui:usb"},{"label":"HID scanner","icon":"ui:scan-barcode"},{"label":"Bluetooth LE","icon":"ui:bluetooth"},{"label":"MIDI","icon":"ui:music"},{"label":"Printer","icon":"ui:printer"}]}'></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6 m-nolift">
+          <h3>Opens and saves desktop files people pick</h3>
+          <p>System panels open and save. What was picked stays readable across launches, and the page never sees a path.</p>
+          <div class="panel">
+            <div class="stage stage--fade-br"><div class="at-corner wide" style="--ax:32px;--ay:40px;--w:680px" data-ui-loop>
+              <div class="ui ui-files" data-ui="files" data-reading="Saving {n} of {total}" aria-hidden="true">
+                <div class="ui-files__status"><span class="ui-dot"></span><span data-files-status>12 files saved</span></div>
+                <ul class="ui-files__grid">
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="pdf" src="assets/icons/pdf.svg" alt=""></span><span class="ui-file__name">Labels 51207.pdf</span><span class="ui-file__kind">PDF</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="xlsx" src="assets/icons/xlsx.svg" alt=""></span><span class="ui-file__name">Stock.xlsx</span><span class="ui-file__kind">Excel</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="xml" src="assets/icons/xml.svg" alt=""></span><span class="ui-file__name">Transfer 1184.xml</span><span class="ui-file__kind">XML</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="json" src="assets/icons/json.svg" alt=""></span><span class="ui-file__name">Orders.json</span><span class="ui-file__kind">JSON</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="pdf" src="assets/icons/pdf.svg" alt=""></span><span class="ui-file__name">Returns.pdf</span><span class="ui-file__kind">PDF</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="xlsx" src="assets/icons/xlsx.svg" alt=""></span><span class="ui-file__name">Prices.xlsx</span><span class="ui-file__kind">Excel</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="json" src="assets/icons/json.svg" alt=""></span><span class="ui-file__name">Batch 14.json</span><span class="ui-file__kind">JSON</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="xml" src="assets/icons/xml.svg" alt=""></span><span class="ui-file__name">Transfer 1185.xml</span><span class="ui-file__kind">XML</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="pdf" src="assets/icons/pdf.svg" alt=""></span><span class="ui-file__name">Labels 51211.pdf</span><span class="ui-file__kind">PDF</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="xml" src="assets/icons/xml.svg" alt=""></span><span class="ui-file__name">Transfer 1186.xml</span><span class="ui-file__kind">XML</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="xlsx" src="assets/icons/xlsx.svg" alt=""></span><span class="ui-file__name">Pickup list.xlsx</span><span class="ui-file__kind">Excel</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="json" src="assets/icons/json.svg" alt=""></span><span class="ui-file__name">Settings.json</span><span class="ui-file__kind">JSON</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6 m-nolift">
+          <h3>Posts desktop notifications with buttons</h3>
+          <p>Native notifications with actions and a reply field still arrive while the window is closed.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:32px;--ay:calc(100% - 330px);--ay-sm:calc(100% - 180px)" data-ui-still>
+              <div class="ui ui-notify" data-ui="notify" aria-hidden="true">
+                <ul class="ui-notify__list" data-notify-list>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2 4.8 8 2l6 2.8v6.4L8 14l-6-2.8z"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Pickup at 14:00<time>now</time></span><span class="ui-note__body">6 orders still to pack</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Open</span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Transfer 1184 signed<time>2m</time></span><span class="ui-note__body">Order 51207, 3 items</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 6V2.5h8V6M4 11.5H2.5V6.5h11v5H12M4.5 9.5h7v4h-7z"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Label printer is back<time>9m</time></span><span class="ui-note__body">Paper roll replaced</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2.5v2.8h2.8"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Return received<time>14m</time></span><span class="ui-note__body">Order 51190, kettle, unopened</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-note__text"><span class="ui-note__title">3 documents to sign<time>20m</time></span><span class="ui-note__body">Transfers 1184 to 1186</span></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
 
-  <table class="api">
-    <thead>
-      <tr><th scope="col">Declare</th><th scope="col">And your page can</th></tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th scope="row">nothing</th>
-        <td>Drive the window and titlebar, fill the menu bar and the Dock menu, register global shortcuts, keep running in the background, store secrets in the Keychain, ask for Touch ID</td>
-      </tr>
-      <tr>
-        <th scope="row"><code>files</code></th>
-        <td>Open and save through system panels, then read, write, watch and trash what the person picked — across launches, without ever seeing a path</td>
-      </tr>
-      <tr>
-        <th scope="row"><code>network</code></th>
-        <td>Fetch without CORS, open TCP, TLS and UDP sockets, browse Bonjour, accept incoming connections (loopback unless the person allows more)</td>
-      </tr>
-      <tr>
-        <th scope="row"><code>serial</code> <code>usb</code> <code>hid</code> <code>bluetooth</code> <code>midi</code></th>
-        <td>Talk to the device the person picked in the system chooser. Keyboards, pointers and security keys are never handed over</td>
-      </tr>
-      <tr>
-        <th scope="row"><code>notifications</code></th>
-        <td>Post native notifications with buttons, a reply field and attachments, and hear about every click</td>
-      </tr>
-      <tr>
-        <th scope="row"><code>camera</code> <code>microphone</code> <code>location</code> <code>screen</code></th>
-        <td>Ask the operating system. It prompts, it decides, and Pier cannot work around the answer</td>
-      </tr>
-    </tbody>
-  </table>
-  <p class="note">144 methods and 50 events in total:
-    <a href="reference.html">the full reference</a> is generated from the same
-    spec the runtime is tested against, so it cannot drift from the code.</p>
-</section>
+  <!-- comparison-table: the reader's first question, answered row by row; the one admission under it -->
+  <section class="section" id="compare" style="--hm: 2" aria-labelledby="compare-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="compare-h">Installed from the browser, or opened by Pier</h2>
+        <p>Chrome and Safari already put a site in a window without tabs. It is still the browser, so what the page reaches depends on which one was opened.</p>
+      </div>
+      <ul class="rows cmp" aria-label="An installed PWA against the same site opened by Pier">
+        <li class="cmp__head"><span class="cmp__l t-label"><img data-icon="chrome" src="assets/icons/chrome.svg" alt="" width="24" height="24"><img data-icon="safari" src="assets/icons/safari.svg" alt="" width="24" height="24">Installed from the browser</span><span class="cmp__r t-label"><img src="assets/pier-icon-64.png" alt="" width="24" height="24">Opened by Pier</span></li>
+        <li><span class="cmp__l"><b>Devices</b> <span>Chromium only, whole classes refused</span></span><span class="cmp__r">Serial, USB, HID, Bluetooth LE, MIDI</span></li>
+        <li><span class="cmp__l"><b>Network</b> <span>Fetch under CORS, WebSocket</span></span><span class="cmp__r">TCP, TLS, UDP, mDNS, no CORS</span></li>
+        <li><span class="cmp__l"><b>Files</b> <span>A sandbox in Chrome, uploads in Safari</span></span><span class="cmp__r">System panels, readable next launch</span></li>
+        <li><span class="cmp__l"><b>Printing</b> <span>The print dialog and a PDF</span></span><span class="cmp__r">TSPL, ZPL or ESC/POS to the printer</span></li>
+        <li><span class="cmp__l"><b>Signatures</b> <span>CryptoPro CSP and a browser plugin</span></span><span class="cmp__r">GOST signing without either</span></li>
+        <li><span class="cmp__l"><b>Closed window</b> <span>The page stops</span></span><span class="cmp__r">Sockets and notifications go on</span></li>
+      </ul>
+      <p class="cmp__note">The cost is the install: a PWA needs only the browser, a Pier app needs Pier first.</p>
+    </div>
+  </section>
 
-<section id="ship" class="spine">
-  <h2>What you write</h2>
-  <p class="section-lede">
-    Two things, once: a few keys in the manifest you probably already have, and a
-    button that opens an <code>epwa://</code> link. That is the whole integration.
-  </p>
+  <!-- pinned-chapters on the dark band: three changes of 0.8.0, one at a time beside one frame -->
+  <section class="section ground-inverse" id="new" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="new-h">
+    <div class="wrap mo-pc__grid">
+      <div class="mo-pc__text">
+        <h2 id="new-h">What is new in 0.8.0</h2>
+        <ol class="mo-pc__steps">
+          <li class="mo-pc__step">
+            <h3>Pier signs documents with a GOST certificate</h3>
+            <p>Qualified CAdES signatures from a token or a CryptoPro container, with no CryptoPro CSP, plugin or extension. Built on the open jex library.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="Pier's signing window: the warehouse app asks to sign transfer document 1184 with a qualified certificate, and the PIN goes into Pier's own field">
+              <div class="ui ui-panel pv">
+                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>Sign a document</b></div>
+                <dl class="pv__rows">
+                  <div><dt>Asks</dt><dd>Warehouse app</dd></div>
+                  <div><dt>Document</dt><dd>Transfer 1184.xml</dd></div>
+                  <div><dt>Certificate</dt><dd>Qualified, GOST, on a token</dd></div>
+                </dl>
+                <div class="pv__pin"><span>PIN</span><span class="pv__field">••••••</span></div>
+                <div class="pv__btns"><span class="pv__btn">Cancel</span><span class="pv__btn pv__btn--on">Sign</span></div>
+              </div>
+            </figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Pier prints labels with no dialog</h3>
+            <p>Raw TSPL, ZPL or ESC/POS bytes go straight to a thermal printer: shipping labels and receipts with no PDF in between.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="A shipping label for order 51207 with its barcode, beside the TSPL commands that printed it">
+              <div class="ui ui-panel pv pv--print">
+                <div class="pv__label">
+                  <span class="pv__label-top">Order 51207</span>
+                  <svg class="pv__bars" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><path d="M2 0h2v40H2zm4 0h1v40H6zm3 0h3v40H9zm5 0h1v40h-1zm3 0h2v40h-2zm4 0h1v40h-1zm3 0h3v40h-3zm5 0h1v40h-1zm2 0h2v40h-2zm4 0h1v40h-1zm3 0h3v40h-3zm5 0h2v40h-2zm4 0h1v40h-1zm3 0h1v40h-1zm2 0h3v40h-3zm5 0h1v40h-1zm3 0h2v40h-2zm4 0h1v40h-1zm2 0h3v40h-3zm5 0h1v40h-1zm3 0h2v40h-2zm4 0h1v40h-1zm3 0h3v40h-3zm5 0h1v40h-1zm2 0h2v40h-2zm4 0h1v40h-1zm3 0h2v40h-2z"/></svg>
+                  <span class="pv__label-num">51207</span>
+                </div>
+                <pre class="pv__code"><code>SIZE 58 mm, 40 mm
+GAP 2 mm, 0
+CLS
+BARCODE 40,40,"128",80,1,0,2,2,"51207"
+PRINT 1</code></pre>
+              </div>
+            </figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Runs on Windows and Linux like on macOS</h3>
+            <p>Sockets with STARTTLS, incoming connections, mDNS, device choosers, Windows Hello, a tray icon, global hotkeys and dropped files.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="The same features marked as working on macOS, Windows and Linux">
+              <div class="ui ui-panel pv pv--os">
+                <div class="pv__oshead">
+                  <span></span>
+                  <span><img data-icon="apple" src="assets/icons/apple.svg" alt="">macOS</span>
+                  <span><img data-icon="windows" src="assets/icons/windows.svg" alt="">Windows</span>
+                  <span><img data-icon="linux-tux" src="assets/icons/linux-tux.svg" alt="">Linux</span>
+                </div>
+                <ul class="pv__osrows">
+                  <li><span>Sockets and STARTTLS</span><i></i><i></i><i></i></li>
+                  <li><span>Incoming connections</span><i></i><i></i><i></i></li>
+                  <li><span>mDNS and Bonjour</span><i></i><i></i><i></i></li>
+                  <li><span>Device choosers</span><i></i><i></i><i></i></li>
+                  <li><span>Tray and hotkeys</span><i></i><i></i><i></i></li>
+                  <li><span>Dropped files</span><i></i><i></i><i></i></li>
+                </ul>
+              </div>
+            </figure>
+          </li>
+        </ol>
+      </div>
+      <div class="mo-pc__visuals frame"></div>
+    </div>
+  </section>
 
-  <div class="code-pair">
-    <figure>
-      <figcaption>manifest.webmanifest</figcaption>
-<pre><code class="lang-json">{
-  "name": "Phonotheque",
-  "id": "/app",
-  "start_url": "/app",
-  "scope": "/app",
-  "display": "standalone",
-  "icons": [{ "src": "/icon-512.png", "sizes": "512x512" }],
-  "epwa": { "permissions": ["files", "midi"] }
-}</code></pre>
-    </figure>
-    <figure>
-      <figcaption>one button on your page</figcaption>
-<pre><code class="lang-js">import { canInstallApp, launchApp } from './pier-launch.js';
+  <!-- split-text-left: the code a site adds; the editor's note walks through the three lines that matter -->
+  <section class="section" id="code" aria-labelledby="code-h">
+    <div class="wrap">
+      <div class="grid grid--top fill">
+        <div class="span-5 stack-5">
+          <h2 id="code-h">What you add to your site for Pier</h2>
+          <p class="t-lead">A few keys in the manifest you already serve, and one button that opens an epwa:// link through pier-launch.js, one file with no build step.</p>
+          <ul class="code__facts">
+            <li><code>epwa.permissions</code> in the manifest lists what the page may use</li>
+            <li><code>onMissing</code> fires when Pier is not installed</li>
+            <li><code>web-runtime check &lt;url&gt;</code> lints the manifest on macOS</li>
+          </ul>
+          <a class="link" href="reference.html">Read the reference</a>
+        </div>
+        <div class="frame frame--split frame--fill span-6 start-7">
+          <div class="stage stage--fade-b"><div class="at-rise to-edge" style="--w:540px;--ay:56px" data-ui-loop>
+            <div class="ui ui-panel ui-code" data-ui="code" aria-hidden="true">
+              <div class="ui-code__tabs">
+                <span class="ui-code__tab is-on"><i class="ui-code__lang">JS</i>app-button.js</span>
+                <span class="ui-spacer"></span>
+                <span class="ui-chip ui-chip--plain ui-code__chip" data-code-chip>ES module</span>
+              </div>
+              <pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1"><span class="k">import</span> { canInstallApp, launchApp }</span>
+<span class="ui-code__ln" data-n="2">  <span class="k">from</span> <span class="s">'./pier-launch.js'</span>;</span>
+<span class="ui-code__ln" data-n="3"> </span>
+<span class="ui-code__ln" data-n="4"><span class="c">// hidden where Pier cannot run</span></span>
+<span class="ui-code__ln" data-n="5" data-note="Shown only where Pier can run.">button.hidden = !<span class="f">canInstallApp</span>();</span>
+<span class="ui-code__ln" data-n="6"> </span>
+<span class="ui-code__ln is-mark" data-n="7">button.onclick = () =&gt; <span class="f">launchApp</span>({</span>
+<span class="ui-code__ln" data-n="8">  manifest: <span class="s">'/manifest.webmanifest'</span>,</span>
+<span class="ui-code__ln" data-n="9" data-note="The open order travels to the app.">  handoff: { order: current.id },</span>
+<span class="ui-code__ln" data-n="10">  onLaunched: () =&gt; tab.<span class="f">pause</span>(),</span>
+<span class="ui-code__ln" data-n="11" data-note="No Pier yet: offer the download.">  onMissing: () =&gt; <span class="f">offerPier</span>(),</span>
+<span class="ui-code__ln" data-n="12">});</span></code></pre>
+              <div class="ui-code__hint" data-code-hint><span class="ui-dot"></span><span data-code-text>Opens the site in Pier, installing the app first.</span></div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-button.hidden = !canInstallApp();
-button.onclick = () =&gt; launchApp({
-  manifest: '/manifest.webmanifest',
-  handoff: { track: player.currentTrack },
-  onLaunched: () =&gt; player.pause(),
-  onMissing: () =&gt; downloadPrompt.show(),
-});</code></pre>
-    </figure>
-  </div>
-
-  <p class="aside">The helper is one file, no build step; it hides the button
-    where Pier cannot run at all, hands the app whatever state the visitor had in
-    the tab, and tells you when a click went nowhere so you can offer the
-    download. Lint a manifest before you publish it:
-    <code>web-runtime check &lt;url&gt;</code>.</p>
-</section>
-
-<section id="limits">
-  <h2>The honest part</h2>
-  <ul class="limits">
-    <li>The person installs Pier once, by hand. No page can tell in advance
-        whether they did: the click opens the <code>epwa://</code> link, and when
-        nothing happens within a moment, <code>onMissing</code> fires and you
-        offer the download.</li>
-    <li>macOS 14 and later today. Windows is next, Linux after it; both are a
-        plan, not a promise.</li>
-    <li>The bridge answers the main frame of your own origin. An ad iframe, a
-        login popup and any other site get an error.</li>
-    <li>Files, ports and devices arrive only through a system chooser, and these
-        limits are checked by tests on every build.</li>
-  </ul>
-</section>
-
-<section class="closing">
-  <h2>Install it and see</h2>
-  <p>Point it at a site you are working on and watch the tab become an app. Pier
-     updates itself, so this is the only download.</p>
-  <div class="actions">
-    <a class="button primary" href="https://github.com/roman-yerin/pier/releases/latest/download/Pier.dmg" data-download>Download Pier</a>
-    <a class="button" href="reference.html">Read the reference</a>
-  </div>
-</section>
-
+  <!-- faq: the limits, said plainly, every answer open -->
+  <section class="section bg-band" id="faq" style="--hm: 2" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">Questions and limits</h2>
+          <p class="muted">What to know before you send people to Pier.</p>
+          <a class="link" href="https://github.com/roman-yerin/pier">See the source on GitHub</a>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Does every visitor need Pier?</h3><p>Yes, installed once by hand. When the epwa:// link goes nowhere, onMissing fires and you offer the download.</p></div>
+          <div class="faq__item"><h3>Is the Windows build ready?</h3><p>It is a preview for x64 and ARM64, installed per user without admin rights. It is not signed yet, so SmartScreen warns, and updates are manual.</p></div>
+                    <div class="faq__item"><h3>Is there a Pier for Linux?</h3><p>The code is there; a release is not.</p></div>
+          <div class="faq__item"><h3>Can an iframe in a Pier app call the bridge?</h3><p>No. It answers only the main frame of your own origin, so an ad frame or a login popup gets an error.</p></div>
+          <div class="faq__item"><h3>Is GOST signing in Pier ready for real documents?</h3><p>So far it has been tested on a test container only.</p></div>
+          <div class="faq__item"><h3>Where do people find apps?</h3><p><a class="link" href="https://apps.bythe.net">Pier Store</a> is the catalogue Pier installs on first launch.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>
-  <span>Pier 0.5.0, ePWA API 3.0</span>
-  <span>Windows and Linux are planned</span>
+<footer class="footer closing g2m" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Download Pier and open your site</h2>
+        <p class="t-small muted close__os"><span><img data-icon="apple" src="assets/icons/apple.svg" alt="" class="ic-ink" width="16" height="16">macOS 14 and later</span><span><img data-icon="windows" src="assets/icons/windows.svg" alt="" width="16" height="16">Windows 10 and 11, preview</span><span><img data-icon="linux-tux" src="assets/icons/linux-tux.svg" alt="" width="16" height="16">Linux, no release yet</span></p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="https://github.com/roman-yerin/pier/releases/latest/download/Pier.dmg" data-download>Download Pier<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><img src="assets/pier-icon-64.png" alt="" width="24" height="24">Pier</a>
+          <p class="footer__lede">A free desktop runtime for web apps.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#app">Example</a></li><li><a href="#bridge">Bridge</a></li><li><a href="#compare">Compared</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Release</h3><ul><li><a href="#new">Changes</a></li><li><a href="#faq">Questions</a></li><li><a href="https://github.com/roman-yerin/pier/releases">All releases</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Developers</h3><ul><li><a href="#code">Setup</a></li><li><a href="reference.html">Reference</a></li><li><a href="https://github.com/roman-yerin/pier">GitHub</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Downloads</h3><ul><li><a href="https://github.com/roman-yerin/pier/releases/latest/download/Pier.dmg">macOS</a></li><li><a href="https://github.com/roman-yerin/pier/releases/latest/download/Pier-Setup-x64.exe">Windows x64</a></li><li><a href="https://github.com/roman-yerin/pier/releases/latest/download/Pier-Setup-arm64.exe">Windows ARM64</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Pier, version 0.8.0, ePWA API 3.0</span>
+        <span>Product names and logos are trademarks of their owners</span>
+      </div>
+    </div>
+  </div>
 </footer>
 
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/diagrams/mount.js"></script>
 <script type="module" src="site.js"></script>
 </body>
 </html>

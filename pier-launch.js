@@ -5,15 +5,55 @@
 // и передаёт ему состояние страницы в `start_url?pier-handoff=…`. Нет Pier — ссылка
 // никуда не ведёт, и сайт предлагает его скачать.
 
-/** Постоянная ссылка на последний выпуск Pier. */
-export const PIER_DOWNLOAD_URL = 'https://github.com/roman-yerin/pier/releases/latest/download/Pier.dmg';
+/**
+ * Постоянные ссылки на последний выпуск Pier по ОС. Новая ОС — новая строка здесь,
+ * остальной код берёт адрес отсюда.
+ */
+export const PIER_DOWNLOAD_URLS = {
+  macos: 'https://github.com/roman-yerin/pier/releases/latest/download/Pier.dmg',
+  // Выпуска Pier для Windows ещё нет (установщик — 42u.12.1): пока null, сайт не
+  // должен предлагать Windows-посетителю несуществующий Pier-Setup.exe или .dmg.
+  // С первым выпуском — 'https://github.com/roman-yerin/pier/releases/latest/download/Pier-Setup.exe'.
+  windows: null,
+};
 
-/** Предлагать приложение можно: это Mac и не сам Pier. iPad выдаёт себя за Mac,
- *  но у Mac сенсорного экрана нет — любое касание значит «не Mac». */
+/**
+ * ОС посетителя для выбора ссылки и подписи: 'macos', 'windows' или '' (неизвестно).
+ * Сначала берём userAgentData/platform, UA — только если платформа пуста (старые браузеры).
+ * UA для Mac не смотрим: иначе ответ на пустой platform изменился бы, а macOS должна
+ * вести себя как прежде. `^win` — не `win`: «Darwin» тоже содержит «win».
+ */
+function detectOS() {
+  const platform = navigator.userAgentData?.platform || navigator.platform || '';
+  if (/mac/i.test(platform)) return 'macos';
+  if (/^win/i.test(platform)) return 'windows';
+  if (!platform && /windows/i.test(navigator.userAgent || '')) return 'windows';
+  return '';
+}
+
+/** Постоянная ссылка на последний выпуск Pier для этой ОС; неизвестная ОС — как macOS. */
+export const PIER_DOWNLOAD_URL = PIER_DOWNLOAD_URLS[detectOS()] ?? PIER_DOWNLOAD_URLS.macos;
+
+/**
+ * Предлагать приложение можно: это Mac или Windows и не сам Pier. iPad выдаёт себя за Mac,
+ * но у Mac сенсорного экрана нет — любое касание значит «не Mac». На Windows сенсорный
+ * экран бывает у ноутбуков и планшетов, поэтому касание там не проверяем.
+ */
 export function canInstallApp() {
   if (window.epwa) return false;
-  const platform = navigator.userAgentData?.platform || navigator.platform || '';
-  return /mac/i.test(platform) && !navigator.maxTouchPoints;
+  const os = detectOS();
+  if (os === 'windows') return !!PIER_DOWNLOAD_URLS.windows;
+  return os === 'macos' && !navigator.maxTouchPoints;
+}
+
+/**
+ * Подпись предложения установить Pier. Язык — по `lang` (по умолчанию navigator.language):
+ * «ru…» — по-русски, остальное — по-английски.
+ */
+export function installLabel(lang = navigator.language || '') {
+  const ru = /^ru\b/i.test(lang);
+  if (detectOS() === 'windows') return ru ? 'Установить Pier для Windows' : 'Install Pier for Windows';
+  return ru ? 'Установить Pier' : 'Install Pier';
 }
 
 /** Любое JSON-значение → base64url (компактно и безопасно для ссылки). */

@@ -1,370 +1,140 @@
-/* Pier — product page.
+/* Страничный CSS лендинга Pier: только то, чего нет в ките (assets/), и только внутри визуалов
+   или по рецептам скилла: app-frame, ряды сравнения, макеты в главе «Что нового», факты под кодом. */
 
-   Замысел: страница и есть манифест, прочитанный по ключам. Каждая строка —
-   слева то, что разработчик пишет, справа то, что из этого получает
-   пользователь; хайрлайн между строками держит всю страницу. Единственная
-   анимация стоит в строке "display": "standalone" — том самом ключе, который
-   убирает браузерную обвязку.
+/* Дорисованные грунты (bg-halo у #app, bg-band у #faq) по умолчанию центрируют слова и меняют поля
+   секции; страница держит сетку экранов (h2 сверху, --padt/--padb), поэтому возвращаем системные. */
+main > :is(#app, #faq) { padding: var(--padt) 0 calc(var(--padb) + var(--bar)); align-content: normal; }
+@media (min-width: 640px) { main > :is(#app, #faq) { display: flex; flex-direction: column; min-height: calc(var(--h, 1) * 100svh); } }
+@media (min-width: 1280px) { main > :is(#app, #faq) { display: block; } }
+@media (max-width: 639px) { main > :is(#app, #faq) { display: grid; min-height: calc(var(--hm, var(--h, 1)) * 100lvh); } }
 
-   Шрифты: Instrument Sans (ось wdth — заголовки чуть у́же текста) и
-   IBM Plex Mono только там, где настоящий код. Гротеск здесь трезвый:
-   инструменту разработчика манерность ни к чему.
-   Цвет: бумага, чернила и один ультрамарин на действиях и ключах. */
-
-:root {
-  --paper: #F6F7F5;
-  --ink: #101C1E;
-  --blue: #1B3BD8;
-  --slate: #5B6B6E;
-  --rule: #D6DCDA;
-  --raise: #FFFFFF;
-
-  --page: 76rem;
-  --side: max(clamp(1.1rem, 5vw, 3.5rem), calc(50vw - var(--page) / 2));
+/* app-frame (sections-library.md, app-frame): одно окно приложения на всю .wrap, список слева,
+   открытый документ справа */
+.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+/* открытый документ занимает всю панель: страница слева, заметка о подписи — в правом поле */
+.app > .app__pane--open > .ui-doc { width: 100%; padding: var(--s-7) 264px 0 var(--s-7); }
+.app > .app__pane--open .ui-doc__note { right: var(--s-6); }
+@media (max-width: 639px) {
+  .app > .app__pane--open > .ui-doc { padding: var(--s-4) var(--s-4) 0; }
+  .app > .app__pane--open .ui-doc__note { right: var(--s-4); }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+@media (max-width: 1023px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app > .app__pane--list { max-height: 252px; }
+  .app > .app__pane--list::after { display: none; }
+  .app .ui-win__side { display: none; }
+  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  .app.ui { grid-template-rows: minmax(0, 1fr); }
+  .app > .app__pane--list { display: none; }
+  .app > .app__pane + .app__pane { border-top: 0; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0B1315;
-    --ink: #E8EDEB;
-    --blue: #8AA2FF;
-    --slate: #93A5A7;
-    --rule: #1F2C2F;
-    --raise: #121E21;
-  }
+/* заявление с liquid-type: три факта под ним — колонки сетки */
+.statement__lead { margin-top: var(--s-6); max-width: 52ch; }
+.statement__cols { margin-top: var(--s-8); }
+@media (max-width: 639px) { .statement__cols { margin-top: var(--s-6); row-gap: var(--s-5); } }
+
+/* comparison-table как .rows на паре линий страницы: слева область и браузер, с линии 732 — Pier */
+.rows.cmp > li { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); align-items: baseline; }
+.cmp b { font-weight: 500; margin-right: var(--s-2); }
+.rows.cmp > li.cmp__head { border-bottom: 0; }
+.cmp__head > span { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--muted); }
+.cmp__head img { width: 24px; height: 24px; object-fit: contain; }
+.cmp__note { margin-top: var(--s-6); max-width: 62ch; }
+@media (max-width: 639px) {
+  .rows.cmp > li { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-1); }
+  .rows.cmp > li.cmp__head { display: none; }
+  .cmp b { display: block; }
 }
 
-*, *::before, *::after { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: 'Instrument Sans', system-ui, sans-serif;
-  font-variation-settings: 'wdth' 100;
-  font-size: 17px;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
+/* «Что нового»: три нарисованных окна на светлом грунте (внутри визуала) */
+.pv { width: min(100%, 420px); padding: var(--s-5); display: grid; gap: var(--s-4); font-size: 14px; line-height: 1.4; }
+.pv__head { display: flex; align-items: center; gap: var(--s-2); font-size: 16px; }
+.pv__head b { font-weight: 500; }
+.pv__rows { display: grid; gap: var(--s-2); margin: 0; }
+.pv__rows > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--s-3); padding-bottom: var(--s-2); border-bottom: 1px solid var(--u-line); }
+.pv__rows dt { color: var(--u-muted); }
+.pv__rows dd { margin: 0; }
+.pv__pin { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--s-3); align-items: center; }
+.pv__pin > span:first-child { color: var(--u-muted); }
+.pv__field { height: 36px; display: flex; align-items: center; padding: 0 var(--s-3); border: 1px solid var(--u-accent); border-radius: 6px; letter-spacing: 0.2em; }
+.pv__btns { display: flex; justify-content: flex-end; gap: var(--s-2); }
+.pv__btn { height: 32px; display: inline-flex; align-items: center; padding: 0 var(--s-4); border-radius: 6px; border: 1px solid var(--u-border); }
+.pv__btn--on { background: var(--u-ink); color: var(--u-bg); border-color: var(--u-ink); }
+.pv--print { grid-template-columns: 150px minmax(0, 1fr); align-items: center; }
+.pv__label { display: grid; gap: var(--s-2); padding: var(--s-3); border: 1px solid var(--u-border); border-radius: 4px; }
+.pv__label-top { font-weight: 500; font-size: 13px; }
+.pv__bars { width: 100%; height: 56px; fill: currentColor; }
+.pv__label-num { font: 500 13px/1 var(--font-mono); text-align: center; letter-spacing: 0.15em; }
+.pv__code { margin: 0; font: 13px/1.6 var(--font-mono); white-space: pre; overflow: hidden; }
+.pv__oshead, .pv__osrows li { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 68px); align-items: center; gap: var(--s-2); }
+.pv__oshead { font-size: 13px; color: var(--u-muted); }
+.pv__oshead > span { display: grid; justify-items: center; gap: var(--s-1); }
+.pv__oshead img { width: 24px; height: 24px; object-fit: contain; }
+.pv__osrows { display: grid; margin: 0; padding: 0; list-style: none; }
+.pv__osrows li { padding: var(--s-2) 0; border-top: 1px solid var(--u-line); }
+.pv__osrows i { justify-self: center; width: 10px; height: 10px; border-radius: 50%; background: var(--u-accent); }
+@media (max-width: 639px) {
+  .pv { padding: var(--s-4); gap: var(--s-3); }
+  .pv--print { grid-template-columns: 110px minmax(0, 1fr); }
+  .pv__code { font-size: 11px; }
+  .pv__oshead, .pv__osrows li { grid-template-columns: minmax(0, 1fr) repeat(3, 44px); }
 }
 
-h1, h2 {
-  margin: 0;
-  font-variation-settings: 'wdth' 92, 'wght' 700;
-  line-height: 1.02;
-  letter-spacing: -.032em;
-  text-wrap: balance;
+/* split-text-left: факты под абзацем — строки с кодом */
+.code__facts { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+.code__facts li { padding-bottom: var(--s-3); border-bottom: 1px solid var(--line); }
+.code__facts code { font: 14px/1.5 var(--font-mono); }
+/* редактор занимает рамку по ширине (не шире 540px), чтобы строки кода не резались справа */
+#code .stage > .at-rise { right: var(--ax); }
+#code .ui-code { width: 100%; }
+#code .ui-code__pre { font-size: 13px; }
+
+/* close-type: три системы рядом с кнопкой, с их настоящими значками */
+.close__os { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); }
+.close__os > span { display: inline-flex; align-items: center; gap: var(--s-2); }
+.close__os img { width: 16px; height: 16px; object-fit: contain; }
+
+/* планшет стоя (640–1023): три факта под заявлением столбиком, крупнее заголовок, чтобы экран не пустел */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .statement__cols > * { grid-column: 1 / -1; }
+  #statement .mo-lt__type { font-size: 13vw; }
+  #statement .statement__cols { margin-top: var(--s-9); row-gap: var(--s-7); }
+  /* «Что нового» в покое — ровно два экрана */
+  main > #new:not(.is-live) { min-height: 200svh; }
+  #new:not(.is-live) .mo-pc__visual--lit { min-height: 360px; }
+  /* первая группа карточек тянется до низа своего экрана: без дыры между группами */
+  #bridge .panel { --p-h: calc(100svh - 600px); }
 }
-h1 { font-size: clamp(2.7rem, 7.4vw, 5.6rem); }
-h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
-
-h3 {
-  margin: 0;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: .95rem;
-  font-weight: 500;
+@media (max-width: 1023px) {
+  /* этикетка над командами: в половине ширины им вдвоём тесно */
+  .pv--print { grid-template-columns: minmax(0, 1fr); }
+  .pv__label { max-width: 200px; }
+  .pv__code { font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .close__os { justify-content: space-between; }
 }
-
-p { margin: .85em 0 0; max-width: 36rem; }
-a { color: inherit; }
-
-code {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: .88em;
+/* в покое (телефон, планшет) макет стоит целиком: рамка растёт по нему, а не режет его в 4:3 */
+#new:not(.is-live) .mo-pc__visual--lit { aspect-ratio: auto; }
+/* «Что нового» в покое на телефоне — два экрана: три шага с макетами не помещаются в один */
+@media (max-width: 639px) {
+  main > #new:not(.is-live) { min-height: 200lvh; }
+  /* последний ряд переключателей ушёл бы под затухание панели */
+  #bridge .ui-tg:nth-child(5) { display: none; }
+  #code .stage { --fade-h: 32px; }
+  /* телефон: факты под абзацем видны в самом коде; рамка своей высоты, чтобы секция росла по ней */
+  #code .code__facts, #code .ui-code__hint { display: none; }
+  #code .grid.fill > .frame--fill { flex: none; height: 300px; }
+  #code .ui-code__pre { font-size: 11px; }
+  /* три макета «Что нового» укладываются в два экрана телефона: по ряду короче каждый */
+  #new .pv__osrows li:nth-child(n+5), #new .pv__rows > div:first-child { display: none; }
+  #new .pv__label { display: none; }
+  #new .mo-pc__visual--lit { padding: var(--s-3); }
 }
-h3 code { color: var(--blue); }
-h3.plain { font-family: inherit; font-size: 1.05rem; font-variation-settings: 'wdth' 100, 'wght' 600; }
-
-pre {
-  margin: 1.2rem 0 0;
-  padding: 1rem 1.1rem;
-  background: var(--raise);
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  overflow-x: auto;
-  font-size: .8rem;
-  line-height: 1.6;
-  color: var(--ink);
-}
-pre code { font-size: 1em; }
-
-/* ---------- Header ---------- */
-
-.masthead {
-  padding: 1.6rem var(--side);
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1.5rem 2rem;
-  flex-wrap: wrap;
-}
-.wordmark { font-variation-settings: 'wdth' 92, 'wght' 700; font-size: 1.2rem; letter-spacing: -.03em; }
-.masthead nav { display: flex; gap: 1.4rem; flex-wrap: wrap; }
-.masthead a { color: var(--slate); text-decoration: none; font-size: .92rem; }
-.masthead a:hover { color: var(--ink); }
-
-main { padding: 0 var(--side); }
-section { padding-block: clamp(2.5rem, 5vw, 4rem); }
-.section-lede { color: var(--slate); margin: 0 0 2.4rem; max-width: 42rem; }
-
-/* ---------- Hero ---------- */
-
-/* Герой — это окно: рамка, титлбар с кнопками, внутри содержимое страницы. */
-.hero {
-  /* Общий отступ секции здесь неуместен: рамка окна должна начинаться
-     титлбаром вплотную, воздух даёт padding внутри .hero-body. */
-  padding-block: 0;
-  margin: clamp(.5rem, 2vw, 1.5rem) 0 clamp(3rem, 6vw, 5rem);
-  background: var(--raise);
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 1px 2px rgba(16, 28, 30, .05), 0 18px 40px rgba(16, 28, 30, .07);
-}
-.hero-titlebar {
-  display: flex;
-  align-items: center;
-  gap: .9rem;
-  padding: .7rem 1rem;
-  border-bottom: 1px solid var(--rule);
-  background: color-mix(in srgb, var(--ink) 4%, var(--raise));
-}
-.hero-tab { font-size: .82rem; font-variation-settings: 'wght' 600; }
-/* Одна колонка: заголовок, лид, кнопки. Второй колонке здесь нечего дать —
-   всё, что туда ставили, висело в пустоте. */
-.hero-body {
-  padding: clamp(2.2rem, 5vw, 3.6rem) clamp(2rem, 5vw, 3.5rem) clamp(2.4rem, 5vw, 3.6rem);
-}
-.hero-body h1 { max-width: 18ch; }
-.hero-body .lede { margin-top: 1.5rem; max-width: 44ch; }
-.hero-body .actions { margin-top: 2.1rem; }
-.hero-body .fineprint { margin-top: 1rem; }
-.lede { color: var(--slate); font-size: 1.08rem; max-width: 30rem; margin: 0; }
-
-.actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 0; }
-.button {
-  font: inherit;
-  font-variation-settings: 'wdth' 100, 'wght' 600;
-  padding: .6rem 1.1rem;
-  border-radius: 6px;
-  border: 1px solid var(--rule);
-  color: var(--ink);
-  text-decoration: none;
-}
-.button:hover { border-color: var(--ink); }
-.button.primary { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
-.button.primary:hover { background: color-mix(in srgb, var(--blue) 85%, #000); }
-.button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.fineprint { color: var(--slate); font-size: .86rem; margin-top: .9rem; }
-
-@media (prefers-color-scheme: dark) {
-  .button.primary { color: #0B1315; }
-}
-
-/* ---------- Три довода: работы по упаковке нет вовсе ---------- */
-
-.nothing h2 { margin-bottom: 2rem; }
-.claims {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: clamp(1.5rem, 4vw, 3rem);
-}
-/* Линия сверху отделяет довод от довода — структура, а не украшение. */
-.claims article { border-top: 1px solid var(--rule); padding-top: 1rem; }
-.claims h3 { margin-bottom: .3rem; }
-.claims p { color: var(--slate); font-size: .96rem; margin-top: 0; }
-
-/* ---------- Разделы страницы ---------- */
-
-.spine h2, .nothing h2 { margin-bottom: 2rem; }
-
-/* Линия между строками — сама конструкция страницы, а не украшение:
-   она отделяет один ключ манифеста от другого. */
-.row {
-  border-top: 1px solid var(--rule);
-  padding: clamp(2rem, 4vw, 3.2rem) 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: clamp(2rem, 5vw, 4rem);
-  align-items: start;
-}
-.row-source p { color: var(--slate); font-size: .98rem; max-width: 30rem; }
-.row-result { min-width: 0; margin: 0; }
-.row-result img { display: block; width: 100%; height: auto; border-radius: 6px; }
-.row-result figcaption, .note { color: var(--slate); font-size: .88rem; margin-top: .9rem; max-width: 32rem; }
-.note a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 2px; }
-.opens { color: var(--slate); font-size: .88rem; margin: 0 0 .6rem; }
-pre.url { margin-top: 0; }
-
-/* ---------- Код: манифест и кнопка рядом ---------- */
-
-.code-pair { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); }
-.code-pair figure { margin: 0; min-width: 0; }
-.code-pair figcaption { color: var(--slate); font-size: .84rem; margin-bottom: .5rem; }
-.code-pair pre { margin: 0; }
-.aside { color: var(--slate); font-size: .92rem; margin-top: 1.4rem; max-width: 46rem; }
-
-/* ---------- Permissions table ---------- */
-
-.api { width: 100%; border-collapse: collapse; font-size: .92rem; }
-.api th, .api td { text-align: left; vertical-align: baseline; padding: .8rem 1rem .8rem 0; }
-.api thead th { font-size: .8rem; font-variation-settings: 'wght' 600; color: var(--slate); padding-bottom: .4rem; }
-.api tbody tr { border-top: 1px solid var(--rule); }
-.api tbody th { width: 11rem; font-variation-settings: 'wght' 500; color: var(--slate); }
-.api tbody th code { color: var(--blue); font-size: .84rem; }
-.api td:last-child { color: var(--ink); }
-
-/* ---------- Сравнение с установленным PWA ---------- */
-
-/* Строку держит тема слева: глаз идёт по коротким названиям, а не читает
-   два абзаца подряд. В ячейках — несколько слов, не предложения. */
-.versus { width: 100%; border-collapse: collapse; font-size: .94rem; }
-.versus th, .versus td {
-  text-align: left;
-  vertical-align: top;
-  padding: .85rem 1.5rem .85rem 0;
-}
-.versus thead th {
-  font-size: .8rem;
-  font-variation-settings: 'wght' 600;
-  color: var(--slate);
-  padding-bottom: .4rem;
-}
-.versus tbody tr { border-top: 1px solid var(--rule); }
-.versus tbody th {
-  width: 9rem;
-  font-variation-settings: 'wght' 600;
-  font-size: .9rem;
-}
-.versus td { width: calc((100% - 9rem) / 2); }
-.versus tbody td:first-of-type { color: var(--slate); }
-.versus tbody td:last-child { color: var(--ink); }
-.versus code { color: var(--blue); }
-
-/* ---------- The one animation: browser chrome collapses into a window ---------- */
-
-/* Рамка меняет высоту, поэтому живёт в сцене постоянной высоты — иначе цикл
-   двигал бы всю страницу. */
-.stage { height: 13rem; display: grid; align-content: center; }
-
-.frame {
-  background: var(--raise);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.chrome-browser, .chrome-app {
-  border-bottom: 1px solid var(--rule);
-  background: color-mix(in srgb, var(--ink) 4%, var(--raise));
-  overflow: hidden;
-}
-.chrome-browser { padding: .5rem .6rem; animation: browser-out 7s ease-in-out infinite; }
-.chrome-app {
-  display: flex; align-items: center; gap: .7rem;
-  padding: .55rem .7rem;
-  animation: app-in 7s ease-in-out infinite;
-}
-
-.tabs { display: flex; gap: .3rem; }
-.tab {
-  height: 1.3rem; width: 4.4rem; border-radius: 5px 5px 0 0;
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-  font-size: .68rem; color: var(--slate);
-  display: flex; align-items: center; padding: 0 .45rem;
-  overflow: hidden; white-space: nowrap;
-}
-.tab.active { background: var(--raise); width: 7rem; color: var(--ink); }
-.urlbar {
-  margin-top: .4rem;
-  background: var(--raise);
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  padding: .22rem .7rem;
-  display: flex; align-items: center; gap: .4rem;
-}
-.urlbar .bar { width: 45%; height: .34rem; }
-.lock { width: 7px; height: 9px; border-radius: 2px; background: var(--slate); flex: none; }
-
-.lights { display: inline-flex; gap: .45rem; }
-.lights i { width: 10px; height: 10px; border-radius: 50%; }
-.lights i:nth-child(1) { background: #F05C4E; }
-.lights i:nth-child(2) { background: #E4B02A; }
-.lights i:nth-child(3) { background: #45BF5A; }
-.app-name { font-size: .78rem; font-variation-settings: 'wght' 600; }
-
-.page { display: grid; grid-template-columns: 7rem 1fr; gap: .8rem; padding: .9rem; }
-.page-side, .page-main { display: grid; gap: .4rem; align-content: start; }
-.bar { height: .42rem; border-radius: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
-.w80 { width: 80%; } .w70 { width: 70%; } .w60 { width: 60%; } .w50 { width: 50%; } .w40 { width: 40%; }
-.art {
-  height: 4.4rem; border-radius: 5px; margin-bottom: .3rem;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--blue) 35%, transparent), color-mix(in srgb, var(--ink) 8%, transparent));
-}
-
-/* Цикл замкнут: вкладка — окно — снова вкладка, с остановкой на каждом
-   состоянии. Отступы и рамка объявлены в каждом кадре: подразумеваемого
-   конечного кадра у замкнутой анимации нет. */
-@keyframes browser-out {
-  0%, 26% { max-height: 4.5rem; opacity: 1; padding-block: .5rem; border-bottom-width: 1px; }
-  36%, 72% { max-height: 0; opacity: 0; padding-block: 0; border-bottom-width: 0; }
-  82%, 100% { max-height: 4.5rem; opacity: 1; padding-block: .5rem; border-bottom-width: 1px; }
-}
-@keyframes app-in {
-  0%, 30% { max-height: 0; opacity: 0; padding-block: 0; border-bottom-width: 0; }
-  40%, 68% { max-height: 3rem; opacity: 1; padding-block: .55rem; border-bottom-width: 1px; }
-  78%, 100% { max-height: 0; opacity: 0; padding-block: 0; border-bottom-width: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chrome-browser, .chrome-app { animation: none; }
-  .chrome-browser { display: none; }
-  .stage { height: auto; }
-}
-
-/* ---------- Limits, closing, footer ---------- */
-
-#limits, .closing { border-top: 1px solid var(--rule); }
-.limits { list-style: none; padding: 0; margin: 1.6rem 0 0; display: grid; gap: .8rem; max-width: 46rem; }
-.limits li { color: var(--slate); padding-left: 1.4rem; position: relative; }
-.limits li::before { content: ""; position: absolute; left: 0; top: .7em; width: .7rem; height: 1px; background: var(--blue); }
-
-.closing p { color: var(--slate); margin-top: 1rem; }
-.closing .actions { margin-top: 1.6rem; }
-
-footer {
-  padding: 1.6rem var(--side) 3rem;
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  color: var(--slate);
-  font-size: .85rem;
-  flex-wrap: wrap;
-}
-
-@media (max-width: 56rem) {
-  /* Именно minmax(0, 1fr), а не 1fr: у 1fr минимум — min-content, и длинная
-     строка кода растягивает колонку, а с ней и всю страницу. */
-  .row { grid-template-columns: minmax(0, 1fr); }
-  .api tbody th { width: auto; display: block; padding-bottom: .2rem; }
-  .api tbody td { display: block; }
-  /* Узкий экран: тема, под ней две строки. Заголовки колонок уходят, поэтому
-     каждая строка называет источник сама — иначе непонятно, где чьё. */
-  .versus thead { display: none; }
-  .versus tbody th { display: block; width: auto; padding: .9rem 0 .3rem; }
-  .versus tbody td { display: block; width: auto; padding: .1rem 0; }
-  .versus tbody td:last-child { padding-bottom: .9rem; }
-  .versus tbody td::before { color: var(--slate); font-size: .8rem; }
-  .versus tbody td:first-of-type::before { content: 'Browser: '; }
-  .versus tbody td:last-child::before { content: 'Pier: '; }
-}
-
-/* Подсветка: ультрамарин уже занят ключами манифеста в тексте страницы, поэтому
-   он же — ключи и служебные слова в коде; строки берут приглушённый зелёный,
-   и на этом палитра кончается. */
-:root { --code-key: var(--blue); --code-str: #1F7A5C; --code-lit: #8A5A00; }
-@media (prefers-color-scheme: dark) {
-  :root { --code-str: #6FBF9B; --code-lit: #C8A45C; }
-}
-.t-key, .t-kw { color: var(--code-key); }
-.t-str { color: var(--code-str); }
-.t-num, .t-lit { color: var(--code-lit); }
-.t-com { color: var(--slate); }

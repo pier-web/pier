@@ -1,39 +1,46 @@
-// Страница ничего не устанавливает: приложение из лендинга никому не нужно.
-// Скрипт только честно говорит, на какой системе кнопка «Скачать» бесполезна,
-// и подсвечивает два примера кода.
-const fineprint = document.getElementById('fineprint');
-
-if (fineprint && !/Mac/.test(navigator.platform || '')) {
-  fineprint.textContent = '0.5.0, macOS 14 and later only — Windows and Linux are planned';
-  document.querySelectorAll('[data-download]').forEach((a) => a.classList.remove('primary'));
-}
-
-// Подсветка своя, на двух регулярках: на странице ровно два языка и десяток
-// строк кода — библиотека с CDN стоила бы дороже, чем всё остальное на ней.
-const GRAMMAR = {
-  json: /(?<key>"(?:[^"\\]|\\.)*")(?=\s*:)|(?<str>"(?:[^"\\]|\\.)*")|(?<num>-?\d+(?:\.\d+)?)|(?<lit>\b(?:true|false|null)\b)/g,
-  js: /(?<com>\/\/[^\n]*)|(?<str>'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`)|(?<kw>\b(?:import|from|export|const|let|var|function|return|new|await|async|if|else)\b)|(?<num>\b\d+(?:\.\d+)?\b)/g,
+// Лендинг ничего не ставит: он только подбирает ссылку «Download Pier» под систему посетителя
+// и честно говорит, где выпуска нет. Без скрипта кнопки ведут на Pier.dmg.
+const RELEASES = 'https://github.com/roman-yerin/pier/releases/latest';
+const FILES = {
+  macos: `${RELEASES}/download/Pier.dmg`,
+  'windows-x64': `${RELEASES}/download/Pier-Setup-x64.exe`,
+  'windows-arm64': `${RELEASES}/download/Pier-Setup-arm64.exe`,
+};
+const NOTES = {
+  macos: 'Version 0.8.0 for macOS 14 and later, 6.7 MB',
+  'windows-x64': 'Version 0.8.0 preview for Windows 10 and 11, x64',
+  'windows-arm64': 'Version 0.8.0 preview for Windows 10 and 11, ARM64',
+  other: 'Version 0.8.0 for macOS and Windows; Linux has no release yet',
 };
 
-/** Текст → HTML: совпадения в <span>, всё остальное экранировано. */
-function paint(text, grammar) {
-  const escape = (chunk) => chunk
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** 'macos', 'windows' или '' — по platform, а UA только если platform пуст.
+ *  `^win`, а не `win`: «Darwin» тоже содержит «win». */
+function detectOS() {
+  const platform = navigator.userAgentData?.platform || navigator.platform || '';
+  if (/mac/i.test(platform)) return 'macos';
+  if (/^win/i.test(platform)) return 'windows';
+  if (!platform && /windows/i.test(navigator.userAgent || '')) return 'windows';
+  return '';
+}
 
-  let out = '';
-  let last = 0;
-  grammar.lastIndex = 0;
-  for (let m = grammar.exec(text); m; m = grammar.exec(text)) {
-    const [token] = Object.entries(m.groups).find(([, value]) => value !== undefined);
-    out += escape(text.slice(last, m.index));
-    out += `<span class="t-${token}">${escape(m[0])}</span>`;
-    last = m.index + m[0].length;
+/** ARM64 узнаётся только через userAgentData (Chromium); остальные браузеры молчат,
+ *  и тогда x64 честнее — он идёт и под эмуляцией на ARM. */
+async function windowsArch() {
+  try {
+    const data = await navigator.userAgentData?.getHighEntropyValues?.(['architecture']);
+    return data?.architecture === 'arm' ? 'windows-arm64' : 'windows-x64';
+  } catch {
+    return 'windows-x64';
   }
-  return out + escape(text.slice(last));
 }
 
-for (const [language, grammar] of Object.entries(GRAMMAR)) {
-  document.querySelectorAll(`code.lang-${language}`).forEach((code) => {
-    code.innerHTML = paint(code.textContent, grammar);
-  });
+async function main() {
+  const os = detectOS();
+  const key = os === 'windows' ? await windowsArch() : (os || 'other');
+  // Прочие системы (Linux, телефоны) получают страницу выпуска, а не чужой установщик.
+  const href = FILES[key] || RELEASES;
+  document.querySelectorAll('[data-download]').forEach((a) => { a.href = href; });
+  document.querySelectorAll('[data-dl-note]').forEach((el) => { el.textContent = NOTES[key] || NOTES.other; });
 }
+
+main();
