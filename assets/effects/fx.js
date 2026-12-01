@@ -668,7 +668,10 @@ export function shader(el, spec) {
       pointerEvents: 'none', opacity: '0', transition: 'opacity .5s ease', borderRadius: 'inherit',
       imageRendering: crisp ? 'pixelated' : 'auto',
     });
-    const attrs = { alpha: !!spec.alpha, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: 'default' };
+    // Pier site: preserveDrawingBuffer true — Safari (WebKit) recomposites the canvas layer on scroll and
+    // hover transitions without a new WebGL frame, and with a discarded buffer it shows an opaque black
+    // frame for an instant (reported on pier.bythe.net). Keeping the last frame costs one buffer copy.
+    const attrs = { alpha: !!spec.alpha, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: 'default' };
     gl = config.forceWebGL1 ? null : canvas.getContext('webgl2', attrs);
     gl2 = !!gl;
     if (!gl) gl = canvas.getContext('webgl', attrs) || canvas.getContext('experimental-webgl', attrs);

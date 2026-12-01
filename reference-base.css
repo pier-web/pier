@@ -1,0 +1,120 @@
+/* Основа страницы справочника (reference.html): токены, шрифт, шапка и подвал.
+   Раньше их давал style.css лендинга; новый лендинг (tasteskill) живёт на своей
+   системе классов, поэтому справочник держит свою основу отдельно.
+   Правится руками; сам справочник — генератор spec/generate.py. */
+
+:root {
+  --paper: #F6F7F5;
+  --ink: #101C1E;
+  --blue: #1B3BD8;
+  --slate: #5B6B6E;
+  --rule: #D6DCDA;
+  --raise: #FFFFFF;
+
+  --page: 76rem;
+  --side: max(clamp(1.1rem, 5vw, 3.5rem), calc(50vw - var(--page) / 2));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0B1315;
+    --ink: #E8EDEB;
+    --blue: #8AA2FF;
+    --slate: #93A5A7;
+    --rule: #1F2C2F;
+    --raise: #121E21;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2 {
+  margin: 0;
+  font-variation-settings: 'wdth' 92, 'wght' 700;
+  line-height: 1.02;
+  letter-spacing: -.032em;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(2.7rem, 7.4vw, 5.6rem); }
+h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+
+h3 {
+  margin: 0;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: .95rem;
+  font-weight: 500;
+}
+
+p { margin: .85em 0 0; max-width: 36rem; }
+a { color: inherit; }
+
+code {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: .88em;
+}
+h3 code { color: var(--blue); }
+h3.plain { font-family: inherit; font-size: 1.05rem; font-variation-settings: 'wdth' 100, 'wght' 600; }
+
+pre {
+  margin: 1.2rem 0 0;
+  padding: 1rem 1.1rem;
+  background: var(--raise);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: .8rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+pre code { font-size: 1em; }
+
+/* ---------- Header ---------- */
+
+.masthead {
+  padding: 1.6rem var(--side);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem 2rem;
+  flex-wrap: wrap;
+}
+.wordmark { font-variation-settings: 'wdth' 92, 'wght' 700; font-size: 1.2rem; letter-spacing: -.03em; }
+.masthead nav { display: flex; gap: 1.4rem; flex-wrap: wrap; }
+.masthead a { color: var(--slate); text-decoration: none; font-size: .92rem; }
+.masthead a:hover { color: var(--ink); }
+
+main { padding: 0 var(--side); }
+section { padding-block: clamp(2.5rem, 5vw, 4rem); }
+.section-lede { color: var(--slate); margin: 0 0 2.4rem; max-width: 42rem; }
+
+/* ---------- Limits, closing, footer ---------- */
+
+#limits, .closing { border-top: 1px solid var(--rule); }
+.limits { list-style: none; padding: 0; margin: 1.6rem 0 0; display: grid; gap: .8rem; max-width: 46rem; }
+.limits li { color: var(--slate); padding-left: 1.4rem; position: relative; }
+.limits li::before { content: ""; position: absolute; left: 0; top: .7em; width: .7rem; height: 1px; background: var(--blue); }
+
+.closing p { color: var(--slate); margin-top: 1rem; }
+.closing .actions { margin-top: 1.6rem; }
+
+footer {
+  padding: 1.6rem var(--side) 3rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--slate);
+  font-size: .85rem;
+  flex-wrap: wrap;
+}
+
