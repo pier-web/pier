@@ -7,10 +7,10 @@ const FILES = {
   'windows-arm64': `${RELEASES}/download/Pier-Setup-arm64.exe`,
 };
 const NOTES = {
-  macos: 'Version 0.8.0 for macOS 14 and later, 6.7 MB',
-  'windows-x64': 'Version 0.8.0 preview for Windows 10 and 11, x64',
-  'windows-arm64': 'Version 0.8.0 preview for Windows 10 and 11, ARM64',
-  other: 'Version 0.8.0 for macOS and Windows; Linux has no release yet',
+  macos: 'Version 0.8.1 for macOS 14 and later, 7.0 MB',
+  'windows-x64': 'Version 0.8.1 preview for Windows 10 and 11, x64',
+  'windows-arm64': 'Version 0.8.1 preview for Windows 10 and 11, ARM64',
+  other: 'Version 0.8.1 for macOS and Windows; Linux has no release yet',
 };
 
 /** 'macos', 'windows' или '' — по platform, а UA только если platform пуст.
