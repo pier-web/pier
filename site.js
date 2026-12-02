@@ -3,15 +3,14 @@
 const RELEASES = 'https://github.com/pier-web/pier/releases/latest';
 const FILES = {
   macos: `${RELEASES}/download/Pier.dmg`,
-  // Установщиков Windows в 0.9.0 нет — ведём на последний выпуск, где они есть.
-  'windows-x64': 'https://github.com/pier-web/pier/releases/download/v0.8.1/Pier-Setup-x64.exe',
-  'windows-arm64': 'https://github.com/pier-web/pier/releases/download/v0.8.1/Pier-Setup-arm64.exe',
+  'windows-x64': `${RELEASES}/download/Pier-Setup-x64.exe`,
+  'windows-arm64': `${RELEASES}/download/Pier-Setup-arm64.exe`,
 };
 const NOTES = {
   macos: 'Version 0.9.0 for macOS 14 and later, 8.1 MB',
-  'windows-x64': 'Version 0.8.1 preview for Windows 10 and 11, x64',
-  'windows-arm64': 'Version 0.8.1 preview for Windows 10 and 11, ARM64',
-  other: 'Version 0.9.0 for macOS, 0.8.1 for Windows; Linux has no release yet',
+  'windows-x64': 'Version 0.9.0 preview for Windows 10 and 11, x64',
+  'windows-arm64': 'Version 0.9.0 preview for Windows 10 and 11, ARM64',
+  other: 'Version 0.9.0 for macOS and Windows; Linux has no release yet',
 };
 
 /** 'macos', 'windows' или '' — по platform, а UA только если platform пуст.
