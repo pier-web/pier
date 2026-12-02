@@ -1686,13 +1686,13 @@ Errors
 
 ### `sign.*`
 
-Qualified GOST electronic signature on a Rutoken or a CryptoPro container on disk, without CryptoPro CSP or browser plug-ins (jex). Every signature goes through a host dialog with the PIN; the PIN never reaches the page.
+Electronic signature behind one API: qualified GOST signature on a Rutoken or a CryptoPro container on disk without CryptoPro CSP or browser plug-ins (jex), and X.509 RSA/ECDSA keys from the system store and smart cards (EU eIDAS cards, corporate PIV, YubiKey). Every signature goes through a host dialog; GOST asks for the PIN in it, X.509 leaves the PIN to the system's own prompt. The PIN never reaches the page.
 
 Needs `signature` in the manifest.
 
 #### `epwa.sign.certificates`
 
-Signing certificates on the connected tokens and in the container folders. No PIN; if a token hides its certificates behind the PIN, needsPin is true and unlock: true makes the host ask for it.
+Signing certificates: GOST ones on the connected tokens and in the container folders, and X.509 ones with a private key in the system store (only those usable for signing: RSA 2048+/ECDSA P-256/P-384, not a CA, key usage allows digitalSignature or nonRepudiation; expired ones are listed with valid: false). No PIN; if a token hides its GOST certificates behind the PIN, needsPin is true and unlock: true makes the host ask for it.
 
 Parameters
 : `unlock`?: boolean = `false`
@@ -1708,7 +1708,7 @@ Errors
 
 #### `epwa.sign.sign`
 
-Sign data (up to 64 MB) as CAdES-BES or CAdES-T. Before each signature the host shows who asks, the certificate owner, the size, SHA-256, name and first lines of the data, and a PIN field; a wrong PIN repeats the dialog with the attempts left.
+Sign data (up to 64 MB) as CAdES-BES or CAdES-T: CMS SignedData with signingCertificateV2. Before each signature the host shows who asks, the certificate owner, the size, SHA-256, name and first lines of the data. GOST: the dialog has a PIN field, a wrong PIN repeats it with the attempts left. X.509: the dialog only confirms; RSA PKCS#1 v1.5 SHA-256 or ECDSA (SHA-256/384) by the system key, which asks for a smart card PIN itself.
 
 Parameters
 : `certificate`: string, `data`: bytes, `encoding`?: `utf8` \| `base64` = `"utf8"`, `detached`?: boolean = `false`, `level`?: `bes` \| `t` = `"bes"`, `tsa`?: string, `name`?: string
@@ -1720,11 +1720,11 @@ Permission
 : `signature`, plus a question to the person
 
 Errors
-: `E_BAD_PARAMS`, `E_CANCELLED`, `E_DENIED`, `E_UNAVAILABLE`
+: `E_BAD_PARAMS`, `E_CANCELLED`, `E_DENIED`, `E_UNAVAILABLE`, `E_UNSUPPORTED`
 
 #### `epwa.sign.verify`
 
-Verify a CMS signature: cryptography, chain (AIA) and revocation (OCSP) when online. A signature that fails is a report with valid: false, not an error. No PIN, no dialog.
+Verify a CMS signature, GOST or X.509 (RSA, RSASSA-PSS, ECDSA P-256/P-384): cryptography and CAdES attributes, chain and revocation when online — GOST via jex (AIA, OCSP), X.509 via the system trust (its roots, its OCSP/CRL). A signature that fails is a report with valid: false, not an error. No PIN, no dialog.
 
 Parameters
 : `signature`: string, `data`?: bytes, `encoding`?: `utf8` \| `base64` = `"utf8"`, `online`?: boolean = `true`
@@ -1736,11 +1736,11 @@ Permission
 : `signature`, plus a question to the person
 
 Errors
-: `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
+: `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`, `E_UNSUPPORTED`
 
 #### `epwa.sign.inspect`
 
-Parse a CMS signature without verifying it: profile, signer, certificates, embedded data.
+Parse a CMS signature (GOST or X.509) without verifying it: profile, signer, certificates, embedded data.
 
 Parameters
 : `signature`: string
@@ -1943,13 +1943,13 @@ No manifest permission needed.
 Store a value (up to 64 KB).
 
 Parameters
-: `key`: string, `value`: string, `protected`?: boolean = `false`
+: `key`: string, `value`: string, `protected`?: boolean \| `securityKey` = `false`
 
 Result
 : {}
 
 Errors
-: `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
+: `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`, `E_UNSUPPORTED`
 
 #### `epwa.secrets.get`
 
@@ -1962,7 +1962,7 @@ Result
 : { value: string \| null }
 
 Errors
-: `E_BAD_PARAMS`, `E_CANCELLED`, `E_DENIED`, `E_UNAVAILABLE`
+: `E_BAD_PARAMS`, `E_CANCELLED`, `E_DENIED`, `E_UNAVAILABLE`, `E_UNSUPPORTED`
 
 #### `epwa.secrets.delete`
 
@@ -1982,36 +1982,171 @@ Errors
 All stored keys, sorted.
 
 Result
-: { keys: string[], protected: string[] }
+: { keys: string[], protected: string[], securityKey: string[] }
 
 Errors
 : `E_DENIED`, `E_UNAVAILABLE`
 
 ### `auth.*`
 
-System owner check (Touch ID, falling back to the account password) — no manifest permission.
+Owner check: the system (Touch ID or the account password, Windows Hello) or a registered FIDO2 security key (YubiKey, SoloKey, Nitrokey, Titan) - no manifest permission.
 
 No manifest permission needed.
 
 #### `epwa.auth.available`
 
-Whether the system can ask (Touch ID or account password).
+Whether confirm() can ask, and the state of security keys for this app.
 
 Result
-: { biometry: `touchID` \| `none`, canAuthenticate: boolean }
+: { biometry: `touchID` \| `none`, canAuthenticate: boolean, securityKey: { supported: boolean, enrolled: boolean } }
 
 #### `epwa.auth.confirm`
 
-Ask the system to confirm it's the Mac's owner; the system shows reason.
+Confirm it is the owner; the host or the system shows reason. Security keys: a fresh random challenge, the signature is verified on the host with the registered public key.
 
 Parameters
-: `reason`?: string
+: `reason`?: string, `method`?: `any` \| `system` \| `securityKey` = `"any"`
 
 Result
 : { ok: boolean }
 
 Errors
-: `E_CANCELLED`, `E_DENIED`, `E_UNAVAILABLE`
+: `E_BAD_PARAMS`, `E_CANCELLED`, `E_DENIED`, `E_UNAVAILABLE`, `E_UNSUPPORTED`
+
+#### `epwa.auth.enrollSecurityKey`
+
+Register a FIDO2 security key for this app through a host dialog (touch twice, the key PIN if set - entered in the host dialog, never seen by the page). A second (backup) key needs a touch of an already registered one so that it can read protected secrets too.
+
+Parameters
+: `name`?: string
+
+Result
+: { id: string, name: string, created: integer, protectsSecrets: boolean }
+
+Errors
+: `E_BAD_PARAMS`, `E_CANCELLED`, `E_DENIED`, `E_UNAVAILABLE`, `E_UNSUPPORTED`
+
+#### `epwa.auth.securityKeys`
+
+Security keys registered for this app (no credential ids or keys).
+
+Result
+: { keys: { id: string, name: string, created: integer, protectsSecrets: boolean }[] }
+
+Errors
+: `E_UNAVAILABLE`, `E_UNSUPPORTED`
+
+#### `epwa.auth.removeSecurityKey`
+
+Remove a registered key after a host confirmation. Removing the last key that protects secrets deletes the secrets stored with protected: 'securityKey' (nothing can decrypt them any more); the dialog says so.
+
+Parameters
+: `id`: string
+
+Result
+: { removed: boolean }
+
+Errors
+: `E_BAD_PARAMS`, `E_CANCELLED`, `E_DENIED`, `E_UNAVAILABLE`, `E_UNSUPPORTED`
+
+### `keys.*`
+
+Non-exportable P-256 keys bound to the device (Secure Enclave / TPM where available): sign, ECDH.
+
+Needs `keys` in the manifest.
+
+#### `epwa.keys.create`
+
+Create a non-exportable P-256 key bound to this device. The public key comes back as SPKI DER (base64); the private part cannot be read by anyone. A taken name is E_BAD_PARAMS (delete the key first); hardware: "required" without secure hardware is E_UNAVAILABLE; userPresence is E_UNSUPPORTED only where the host has no confirmation factor at all (no system check and no FIDO2 security-key support), and E_UNAVAILABLE when security keys are supported but none is enrolled (Linux: auth.enrollSecurityKey first).
+
+Parameters
+: `name`: string, `algorithm`: `ecdsa-p256` \| `ecdh-p256`, `hardware`?: `required` \| `preferred` = `"preferred"`, `userPresence`?: boolean = `false`
+
+Result
+: { name: string, algorithm: `ecdsa-p256` \| `ecdh-p256`, publicKey: string, hardware: boolean, userPresence: boolean, created: number }
+
+Permission
+: `keys`
+
+Errors
+: `E_BAD_PARAMS`, `E_UNAVAILABLE`, `E_UNSUPPORTED`
+
+#### `epwa.keys.list`
+
+The app's keys, by name. Never includes anything secret.
+
+Result
+: { keys: { name: string, algorithm: `ecdsa-p256` \| `ecdh-p256`, hardware: boolean, userPresence: boolean, created: number }[] }
+
+Permission
+: `keys`
+
+Errors
+: `E_UNAVAILABLE`, `E_DENIED`
+
+#### `epwa.keys.publicKey`
+
+The public key of a key, SPKI DER in base64 (importable with WebCrypto importKey("spki", …)). Unknown name is E_BAD_PARAMS.
+
+Parameters
+: `name`: string
+
+Result
+: { publicKey: string }
+
+Permission
+: `keys`
+
+Errors
+: `E_BAD_PARAMS`, `E_UNAVAILABLE`
+
+#### `epwa.keys.sign`
+
+ECDSA-SHA256 signature over data (up to 64 MB) with an ecdsa-p256 key. By default r‖s (64 bytes), which WebCrypto subtle.verify({ name: "ECDSA", hash: "SHA-256" }) accepts as is; format: "der" gives ASN.1 DER for OpenSSL and servers. A key made with userPresence asks the owner first.
+
+Parameters
+: `name`: string, `data`: bytes, `encoding`?: `utf8` \| `base64` = `"utf8"`, `format`?: `p1363` \| `der` = `"p1363"`, `reason`?: string
+
+Result
+: { signature: string }
+
+Permission
+: `keys`
+
+Errors
+: `E_BAD_PARAMS`, `E_UNAVAILABLE`, `E_DENIED`, `E_CANCELLED`, `E_UNSUPPORTED`
+
+#### `epwa.keys.deriveBits`
+
+Raw ECDH shared secret (32 bytes) of an ecdh-p256 key and the peer's public key. There is no KDF: run HKDF over the result in WebCrypto. A key made with userPresence asks the owner first.
+
+Parameters
+: `name`: string, `peerPublicKey`: string, `reason`?: string
+
+Result
+: { secret: string }
+
+Permission
+: `keys`
+
+Errors
+: `E_BAD_PARAMS`, `E_UNAVAILABLE`, `E_DENIED`, `E_CANCELLED`, `E_UNSUPPORTED`
+
+#### `epwa.keys.delete`
+
+Delete a key for good: without it nothing signed with the public key can be repeated. An unknown name is not an error.
+
+Parameters
+: `name`: string
+
+Result
+: {}
+
+Permission
+: `keys`
+
+Errors
+: `E_BAD_PARAMS`, `E_UNAVAILABLE`, `E_DENIED`
 
 ### `clipboard.*`
 
@@ -2156,6 +2291,26 @@ Result
 Errors
 : `E_UNAVAILABLE`
 
+#### `epwa.app.getBackgroundDelivery`
+
+Whether notifications are delivered while the app is closed (quit to background + login agent).
+
+Result
+: [BackgroundDelivery](#backgrounddelivery)
+
+#### `epwa.app.setBackgroundDelivery`
+
+Turn background delivery on or off. On: Cmd+Q hides the app (menu bar icon to open or quit for real) and a per-app LaunchAgent starts it hidden at login and after a crash. Needs the notifications permission and the user's consent; costs battery and memory.
+
+Parameters
+: `enabled`?: boolean = `false`
+
+Result
+: [BackgroundDelivery](#backgrounddelivery)
+
+Errors
+: `E_UNAVAILABLE`, `E_DENIED`
+
 ## Events
 
 `epwa.on(event, handler)` returns an unsubscribe function.
@@ -2245,7 +2400,8 @@ Declared as `"epwa": {"permissions": [...]}` in `manifest.webmanifest`.
 | `clipboard-read` | reading the clipboard | yes |
 | `screen` | screen sharing — you pick what to show | no |
 | `printers` | printing directly to your printers (labels, receipts) | yes |
-| `signature` | your electronic signature — you confirm each signature with the PIN | yes |
+| `signature` | your electronic signature (GOST tokens, smart cards, certificates in the system) — you confirm each signature | yes |
+| `keys` | cryptographic keys bound to this device (they cannot be exported) | no |
 
 ## Capabilities
 
@@ -2268,6 +2424,7 @@ Standard APIs Pier implements on top of the bridge.
 | `navigator.geolocation` | `location.getCurrentPosition`, `location.watchPosition`, `location.clearWatch` | always | Installed unconditionally: WKWebView has geolocation before macOS 27 but requests never complete. |
 | `navigator.requestMIDIAccess` | `midi.access`, `midi.open`, `midi.close`, `midi.send` | only if the platform has none | Web MIDI API over epwa.midi: MIDIAccess, MIDIInput/MIDIOutput, onmidimessage. |
 | `navigator.hid` | `hid.getDevices`, `hid.requestDevice`, `hid.forget`, `hid.open`, `hid.close`, `hid.sendReport`, `hid.sendFeatureReport`, `hid.receiveFeatureReport` | only if the platform has none | WebHID over epwa.hid: navigator.hid, HIDDevice, inputreport, connect/disconnect. |
+| `window.cadesplugin` | `sign.certificates`, `sign.sign`, `sign.verify`, `sign.inspect` | only if the platform has none | CryptoPro browser plug-in API (window.cadesplugin, async model: CreateObjectAsync, Store, CPSigner, CadesSignedData, HashedData) over epwa.sign. Installed only when the manifest declares the signature permission; the page never supplies a PIN. |
 | `navigator.mediaDevices.getDisplayMedia` |  | always | Screen sharing is unavailable: the shim rejects with NotSupportedError instead of WebKit hanging or silently capturing the app's own window. |
 
 ## Structures
@@ -2568,6 +2725,13 @@ A MIDI port in a midi-statechange payload: same fields plus its direction.
 | `enabled` | boolean | yes |
 | `state` | `enabled` \| `disabled` \| `requiresApproval` \| `notFound` | yes |
 
+### BackgroundDelivery
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `enabled` | boolean | yes |
+| `agentInstalled` | boolean | yes |
+
 ### AppRecord
 
 | Field | Type | Required |
@@ -2647,7 +2811,7 @@ A system print queue as printer.list reports it.
 
 ### SignName
 
-X.500 name of a certificate with the Russian registry fields; absent fields are omitted.
+X.500 name of a certificate with the Russian registry and EU eIDAS fields; absent fields are omitted.
 
 | Field | Type | Required |
 | --- | --- | --- |
@@ -2667,23 +2831,31 @@ X.500 name of a certificate with the Russian registry fields; absent fields are 
 | `country` | string | no |
 | `region` | string | no |
 | `locality` | string | no |
+| `serialNumber` | string | no |
+| `organizationIdentifier` | string | no |
 
 ### SignCertificate
 
-A signing certificate: from a container (source is set) or from a signature.
+A signing certificate: GOST (kind: "gost", from a token or a CryptoPro container) or X.509 (kind: "x509", RSA/ECDSA from the system store or a smart card). From a listing source is set; from a signature it is not.
 
 | Field | Type | Required |
 | --- | --- | --- |
 | `id` | string | yes |
+| `kind` | `gost` \| `x509` | yes |
 | `subject` | [SignName](#signname) | yes |
 | `issuer` | [SignName](#signname) | yes |
 | `notBefore` | number | yes |
 | `notAfter` | number | yes |
 | `valid` | boolean | yes |
 | `serial` | string | yes |
-| `thumbprintStreebog` | string | yes |
-| `algorithm` | `gost2012-256` \| `gost2012-512` \| `rsa` \| `ecdsa-p256` | yes |
-| `source` | `token` \| `disk` | no |
+| `thumbprintStreebog` | string | no |
+| `thumbprintSha256` | string | no |
+| `algorithm` | `gost2012-256` \| `gost2012-512` \| `rsa` \| `ecdsa-p256` \| `ecdsa-p384` \| `ecdsa-p521` \| `ed25519` \| `other` | yes |
+| `keySize` | integer | no |
+| `keyUsage` | string[] | no |
+| `qualified` | boolean | no |
+| `source` | `token` \| `disk` \| `keychain` \| `windows-store` \| `pkcs11` | no |
+| `hardware` | boolean | no |
 | `reader` | string | no |
 | `containerName` | string | no |
 | `der` | string | yes |
