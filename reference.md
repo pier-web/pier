@@ -72,6 +72,9 @@ Parameters
 Result
 : [TrafficLights](#trafficlights)
 
+Errors
+: `E_BAD_PARAMS`, `E_UNSUPPORTED`
+
 #### `epwa.getTitlebarArea`
 
 Titlebar area in CSS px (like env(titlebar-area-*)).
