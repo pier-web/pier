@@ -951,10 +951,10 @@ Errors
 
 #### `epwa.net.listen`
 
-Accept incoming connections; loopback by default, "lan" asks the user separately.
+Accept incoming connections; loopback by default, "lan" asks the user separately; UDP can join a multicast group (SSDP).
 
 Parameters
-: `port`?: integer = `0`, `protocol`?: `tcp` \| `udp` = `"tcp"`, `interface`?: `loopback` \| `lan` = `"loopback"`, `advertise`?: { name: string, type: string, txt?: map&lt;string, string&gt; }, `timeout`?: number = `10`
+: `port`?: integer = `0`, `protocol`?: `tcp` \| `udp` = `"tcp"`, `interface`?: `loopback` \| `lan` = `"loopback"`, `advertise`?: { name: string, type: string, txt?: map&lt;string, string&gt; }, `multicast`?: string, `timeout`?: number = `10`
 
 Result
 : { listener: string, port: integer }
@@ -967,7 +967,7 @@ Errors
 
 #### `epwa.net.sendTo`
 
-Send a datagram back to a peer the UDP listener already heard from.
+Send a datagram back to a peer the UDP listener already heard from, or to the multicast group it joined.
 
 Parameters
 : `listener`: string, `host`: string, `port`: integer, `data`: bytes, `encoding`?: `utf8` \| `base64` = `"utf8"`
@@ -996,6 +996,22 @@ Permission
 
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`
+
+#### `epwa.net.sendFile`
+
+Stream a file, or a byte range of it, into an open TCP socket natively — the bytes never cross the bridge (HTTP bodies, Range responses).
+
+Parameters
+: `socket`: string, `handle`?: handle, `path`?: string, `offset`?: integer = `0`, `length`?: integer
+
+Result
+: { sent: integer }
+
+Permission
+: `network`
+
+Errors
+: `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
 
 ### `serial.*`
 
@@ -2366,7 +2382,7 @@ Errors
 | `net-service-found` | A Bonjour service appeared on the local network. Turned on by `net.browse`. | { browse: string, service: [NetService](#netservice) } |
 | `net-service-lost` | A Bonjour service disappeared. Turned on by `net.browse`. | { browse: string, service: [NetService](#netservice) } |
 | `net-connection` | A listener accepted an incoming connection. Turned on by `net.listen`. | { listener: string, socket: string, remote: { host: string, port: integer } } |
-| `net-datagram` | A datagram arrived at a UDP listener. Turned on by `net.listen`. | { listener: string, data: bytes, remote: { host: string, port: integer } } |
+| `net-datagram` | A datagram arrived at a UDP listener (for a multicast listener: sent to its group or to the listener itself). Turned on by `net.listen`. | { listener: string, data: bytes, remote: { host: string, port: integer } } |
 | `serial-data` | Bytes arrived from a serial port. Turned on by `serial.open`. | { port: string, data: bytes } |
 | `serial-close` | The port closed, including when the adapter was unplugged. Turned on by `serial.open`. | { port: string, error?: string } |
 | `usb-connect` | A chosen USB device was plugged in. Turned on by `usb.getDevices`. | { device: [UsbDevice](#usbdevice) } |
