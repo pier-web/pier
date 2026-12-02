@@ -532,13 +532,13 @@ Errors
 
 ### `fs.*`
 
-Files inside handles the user picked and in the app's own folder.
+Files and folders the user chose (dialogs, drops, launch files) and the app's own folder; addressed by handle or by absolute path inside a grant. The `files` permission is required for user files only: the app's own folder (appData and paths inside it) works without it, decided per call.
 
 Needs `files` in the manifest.
 
 #### `epwa.fs.appData`
 
-Handle of the app's private folder.
+Handle of the app's private folder. Needs no `files` permission and no prompt.
 
 Result
 : [Handle](#handle)
@@ -577,7 +577,7 @@ Errors
 Does the path exist inside the handle.
 
 Parameters
-: `handle`: handle, `path`?: string
+: `handle`?: handle, `path`?: string
 
 Result
 : { exists: boolean }
@@ -593,7 +593,7 @@ Errors
 Name, kind, size and dates.
 
 Parameters
-: `handle`: handle, `path`?: string
+: `handle`?: handle, `path`?: string
 
 Result
 : [StatEntry](#statentry)
@@ -606,13 +606,13 @@ Errors
 
 #### `epwa.fs.list`
 
-Directory contents sorted by name (up to 10 000 entries).
+Directory contents sorted by name, in pages (default and maximum page: 10 000 entries).
 
 Parameters
-: `handle`: handle, `path`?: string, `hidden`?: boolean = `false`
+: `handle`?: handle, `path`?: string, `hidden`?: boolean = `false`, `offset`?: integer = `0`, `limit`?: integer = `10000`
 
 Result
-: { items: [DirEntry](#direntry)[], truncated: boolean }
+: { items: [DirEntry](#direntry)[], truncated: boolean, next: integer }
 
 Permission
 : `files`
@@ -625,7 +625,7 @@ Errors
 Read a file or a slice of it; up to 64 MB per call.
 
 Parameters
-: `handle`: handle, `path`?: string, `as`?: `utf8` \| `base64` = `"base64"`, `offset`?: integer = `0`, `length`?: integer
+: `handle`?: handle, `path`?: string, `as`?: `utf8` \| `base64` = `"base64"`, `offset`?: integer = `0`, `length`?: integer
 
 Result
 : { data: string, encoding: `utf8` \| `base64`, size: integer }
@@ -641,7 +641,7 @@ Errors
 Write a file atomically (or append); missing folders are created.
 
 Parameters
-: `handle`: handle, `path`?: string, `data`: bytes, `encoding`?: `utf8` \| `base64` = `"utf8"`, `append`?: boolean = `false`
+: `handle`?: handle, `path`?: string, `data`: bytes, `encoding`?: `utf8` \| `base64` = `"utf8"`, `append`?: boolean = `false`
 
 Result
 : { size: integer }
@@ -657,7 +657,7 @@ Errors
 Create a directory with its intermediates.
 
 Parameters
-: `handle`: handle, `path`: string
+: `handle`?: handle, `path`: string
 
 Result
 : {}
@@ -673,7 +673,7 @@ Errors
 Move to the Trash (or delete for good with trash: false).
 
 Parameters
-: `handle`: handle, `path`?: string, `trash`?: boolean = `true`
+: `handle`?: handle, `path`?: string, `trash`?: boolean = `true`
 
 Result
 : {}
@@ -686,10 +686,10 @@ Errors
 
 #### `epwa.fs.move`
 
-Move inside the handle or into another handle.
+Move inside the grant (by handle, or by absolute paths) or into another handle.
 
 Parameters
-: `handle`: handle, `from`: string, `to`: string, `toHandle`?: handle, `overwrite`?: boolean = `false`
+: `handle`?: handle, `from`: string, `to`: string, `toHandle`?: handle, `overwrite`?: boolean = `false`
 
 Result
 : {}
@@ -702,10 +702,10 @@ Errors
 
 #### `epwa.fs.copy`
 
-Copy inside the handle or into another handle.
+Copy inside the grant (by handle, or by absolute paths) or into another handle.
 
 Parameters
-: `handle`: handle, `from`: string, `to`: string, `toHandle`?: handle, `overwrite`?: boolean = `false`
+: `handle`?: handle, `from`: string, `to`: string, `toHandle`?: handle, `overwrite`?: boolean = `false`
 
 Result
 : {}
@@ -718,10 +718,10 @@ Errors
 
 #### `epwa.fs.reveal`
 
-Show the item in Finder.
+Show the item in the file manager.
 
 Parameters
-: `handle`: handle, `path`?: string
+: `handle`?: handle, `path`?: string
 
 Result
 : {}
@@ -732,12 +732,28 @@ Permission
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`
 
+#### `epwa.fs.open`
+
+Open a granted file in its default app. Executable, script and installer types are refused with E_DENIED.
+
+Parameters
+: `handle`?: handle, `path`?: string
+
+Result
+: {}
+
+Permission
+: `files`
+
+Errors
+: `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
+
 #### `epwa.fs.watch`
 
 Watch a folder or file; changes arrive as fs-change. No subfolders.
 
 Parameters
-: `handle`: handle, `path`?: string
+: `handle`?: handle, `path`?: string
 
 Result
 : { watch: string }
@@ -816,14 +832,14 @@ Result
 : { status: integer, url: string, headers: map&lt;string, string&gt;, data: string, encoding: `utf8` \| `base64` }
 
 Permission
-: `network`, plus a question to the person
+: `network`
 
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
 
 #### `epwa.net.connect`
 
-Open a TCP/TLS/UDP socket; up to 64 at a time.
+Open a TCP/TLS/UDP socket; up to 1024 at a time.
 
 Parameters
 : `host`: string, `port`: integer, `protocol`?: `tcp` \| `udp` = `"tcp"`, `tls`?: boolean = `false`, `timeout`?: number = `15`
@@ -832,7 +848,7 @@ Result
 : { socket: string }
 
 Permission
-: `network`, plus a question to the person
+: `network`
 
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
@@ -848,7 +864,7 @@ Result
 : { sent: integer }
 
 Permission
-: `network`, plus a question to the person
+: `network`
 
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
@@ -864,7 +880,7 @@ Result
 : {}
 
 Permission
-: `network`, plus a question to the person
+: `network`
 
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`, `E_UNSUPPORTED`
@@ -880,7 +896,7 @@ Result
 : {}
 
 Permission
-: `network`, plus a question to the person
+: `network`
 
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`
@@ -896,7 +912,7 @@ Result
 : { browse: string }
 
 Permission
-: `network`, plus a question to the person
+: `network`
 
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
@@ -912,7 +928,7 @@ Result
 : { host: string, port: integer, addresses: string[], txt: map&lt;string, string&gt; }
 
 Permission
-: `network`, plus a question to the person
+: `network`
 
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
@@ -928,7 +944,7 @@ Result
 : {}
 
 Permission
-: `network`, plus a question to the person
+: `network`
 
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`
@@ -960,7 +976,7 @@ Result
 : { sent: integer }
 
 Permission
-: `network`, plus a question to the person
+: `network`
 
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
@@ -976,14 +992,14 @@ Result
 : {}
 
 Permission
-: `network`, plus a question to the person
+: `network`
 
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`
 
 ### `serial.*`
 
-Serial ports (USB adapters, Arduino); the user picks the port.
+Serial ports (USB adapters, Arduino); the user picks the port, or the manifest declares it.
 
 Needs `serial` in the manifest.
 
@@ -1098,7 +1114,7 @@ Errors
 
 ### `usb.*`
 
-USB devices without a system driver (like WebUSB).
+USB devices without a system driver (like WebUSB); the user picks, or the manifest declares them.
 
 Needs `usb` in the manifest.
 
@@ -1293,7 +1309,7 @@ Errors
 
 ### `hid.*`
 
-HID devices you choose (like WebHID); keyboards, pointing devices and security keys are never offered.
+HID devices you choose or the manifest declares (like WebHID); security keys are never offered, keyboards and pointing devices only with the hid-input permission.
 
 Needs `hid` in the manifest.
 
@@ -1424,7 +1440,7 @@ Errors
 
 ### `bluetooth.*`
 
-Bluetooth LE, like Web Bluetooth: the user picks the device.
+Bluetooth LE, like Web Bluetooth: the user picks the device (or the manifest declares it); every GATT service of it is then reachable.
 
 Needs `bluetooth` in the manifest.
 
@@ -1590,7 +1606,7 @@ Needs `midi` in the manifest.
 
 #### `epwa.midi.access`
 
-Port lists and the clock origin; sysex: true asks for a separate consent.
+Port lists and the clock origin; sysex: true enables SysEx (covered by the midi permission, no extra question).
 
 Parameters
 : `sysex`?: boolean = `false`
@@ -1599,7 +1615,7 @@ Result
 : { inputs: [MidiPort](#midiport)[], outputs: [MidiPort](#midiport)[], sysex: boolean, now: number }
 
 Permission
-: `midi`, plus a question to the person
+: `midi`
 
 Errors
 : `E_DENIED`, `E_UNAVAILABLE`
@@ -1615,7 +1631,7 @@ Result
 : {}
 
 Permission
-: `midi`, plus a question to the person
+: `midi`
 
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
@@ -1631,7 +1647,7 @@ Result
 : {}
 
 Permission
-: `midi`, plus a question to the person
+: `midi`
 
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`
@@ -1647,7 +1663,7 @@ Result
 : { sent: integer }
 
 Permission
-: `midi`, plus a question to the person
+: `midi`
 
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
@@ -1666,7 +1682,7 @@ Result
 : { printers: [PrinterInfo](#printerinfo)[] }
 
 Permission
-: `printers`, plus a question to the person
+: `printers`
 
 Errors
 : `E_DENIED`, `E_UNAVAILABLE`
@@ -1682,7 +1698,7 @@ Result
 : { job: string }
 
 Permission
-: `printers`, plus a question to the person
+: `printers`
 
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
@@ -1798,7 +1814,7 @@ Result
 
 #### `epwa.power.idleTime`
 
-Seconds since the last user input, rounded and throttled to once a second.
+Seconds since the last user input, with sub-second precision (a fractional number).
 
 Result
 : { seconds: number }
@@ -2181,7 +2197,7 @@ Result
 : { items: [ClipboardItem](#clipboarditem)[], concealed: boolean }
 
 Permission
-: `clipboard-read`, plus a question to the person
+: `clipboard-read`
 
 Errors
 : `E_DENIED`
@@ -2194,7 +2210,7 @@ Result
 : { types: string[], concealed: boolean }
 
 Permission
-: `clipboard-read`, plus a question to the person
+: `clipboard-read`
 
 Errors
 : `E_DENIED`
@@ -2339,7 +2355,7 @@ Errors
 | `notification-action` | An action button was pressed. Turned on by `notifications.show`. | { id: string, actionId: string } |
 | `notification-reply` | The user typed a quick reply. Turned on by `notifications.show`. | { id: string, text: string } |
 | `download` | A WebKit download changed state. | { name: string, state: `started` \| `finished` \| `failed`, error?: string } |
-| `popup-blocked` | window.open was blocked. | { url: string, reason: `no-user-gesture` \| `too-many-popups` \| `nested-popup` \| `foreign-frame` } |
+| `popup-blocked` | window.open was blocked: a popup from a nested popup, or one requested by a foreign-origin frame. Popups are not limited by user gesture or by count. | { url: string, reason: `nested-popup` \| `foreign-frame` } |
 | `launch-files` | The app was opened with files (feeds the launchQueue shim). | { files: [Handle](#handle)[], batch?: string } |
 | `files-dropped` | Files or folders were dropped on the window (handles for epwa.fs). | { files: [Handle](#handle)[], x: number, y: number } |
 | `drag-end` | A drag session started from the window ended. | { operation: `none` \| `copy` \| `move` \| `link` } |
@@ -2390,19 +2406,20 @@ Declared as `"epwa": {"permissions": [...]}` in `manifest.webmanifest`.
 | Permission | The app may use | Asks the person |
 | --- | --- | --- |
 | `files` | files and folders you choose | no |
-| `network` | direct connections to servers and devices on the network | yes |
+| `network` | direct connections to servers and devices on the network | no |
 | `bluetooth` | Bluetooth devices you choose | no |
 | `usb` | USB devices you choose | no |
 | `hid` | HID devices you choose | no |
+| `hid-input` | keyboard and mouse input from HID devices — the app can see every key you press on them | yes |
 | `serial` | serial ports (Arduino and the like) you choose | no |
-| `midi` | MIDI devices | yes |
+| `midi` | MIDI devices | no |
 | `notifications` | notifications | no |
 | `camera` | the camera, with your permission | yes |
 | `microphone` | the microphone, with your permission | yes |
 | `location` | your location, with your permission | yes |
-| `clipboard-read` | reading the clipboard | yes |
+| `clipboard-read` | reading the clipboard | no |
 | `screen` | screen sharing — you pick what to show | no |
-| `printers` | printing directly to your printers (labels, receipts) | yes |
+| `printers` | printing directly to your printers (labels, receipts) | no |
 | `signature` | your electronic signature (GOST tokens, smart cards, certificates in the system) — you confirm each signature | yes |
 | `keys` | cryptographic keys bound to this device (they cannot be exported) | no |
 
@@ -2509,13 +2526,14 @@ A menu item, or { separator: true }.
 
 ### Handle
 
-Opaque file handle from dialog.open/save, fs.appData or launch files.
+File grant from dialog.open/save, dropped or launch files, or fs.appData; carries the absolute path.
 
 | Field | Type | Required |
 | --- | --- | --- |
 | `id` | string | yes |
 | `name` | string | yes |
 | `kind` | `file` \| `directory` | yes |
+| `path` | string | yes |
 
 ### DirEntry
 
