@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pier: a desktop runtime for web apps on macOS and Windows</title>
-<meta name="description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices. Free, version 0.8.0.">
+<meta name="description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices. Free, version 0.9.0.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pier: a desktop runtime for web apps on macOS and Windows">
 <meta property="og:description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices.">
@@ -64,7 +64,7 @@
            lit ground sky, grounds bg-halo (#app) and bg-band (#faq), effect grain-gradient in the hero frame,
            card grounds: none fit (effects.mjs pick), the panels take the lit ground plain
      moments: liquid-type on the #statement headline (the one claim worth touching: a deploy is the release),
-              pinned-chapters in #new (three changes of 0.8.0 shown one at a time beside one frame)
+              pinned-chapters in #new (three changes of 0.9.0 shown one at a time beside one frame)
      example in the UI: a marketplace seller's warehouse app (scanner over HID, labels on a thermal printer,
      transfer documents signed with a GOST certificate) -->
 
@@ -367,65 +367,55 @@
     </div>
   </section>
 
-  <!-- pinned-chapters on the dark band: three changes of 0.8.0, one at a time beside one frame -->
+  <!-- pinned-chapters on the dark band: three changes of 0.9.0, one at a time beside one frame -->
   <section class="section ground-inverse" id="new" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="new-h">
     <div class="wrap mo-pc__grid">
       <div class="mo-pc__text">
-        <h2 id="new-h">What is new in 0.8.0</h2>
+        <h2 id="new-h">What is new in 0.9.0</h2>
         <ol class="mo-pc__steps">
           <li class="mo-pc__step">
-            <h3>Pier signs documents with a GOST certificate</h3>
-            <p>Qualified CAdES signatures from a token or a CryptoPro container, with no CryptoPro CSP, plugin or extension. Built on the open jex library.</p>
-            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="Pier's signing window: the warehouse app asks to sign transfer document 1184 with a qualified certificate, and the PIN goes into Pier's own field">
+            <h3>A hardware key guards an app's secrets</h3>
+            <p>Register a YubiKey or any FIDO2 key once. A secret sealed to it stays locked until someone touches the key, even if the files are copied.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="Pier asks to touch the security key before the mail app opens its saved password">
+              <div class="ui ui-panel pv">
+                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>Touch your security key</b></div>
+                <dl class="pv__rows">
+                  <div><dt>Asks</dt><dd>Mail</dd></div>
+                  <div><dt>Why</dt><dd>Open the saved password</dd></div>
+                  <div><dt>Key</dt><dd>YubiKey 5C, registered</dd></div>
+                </dl>
+                <div class="pv__btns"><span class="pv__btn">Cancel</span><span class="pv__btn pv__btn--on">Waiting for touch</span></div>
+              </div>
+            </figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Pier signs with smart cards, not only GOST</h3>
+            <p>RSA and ECDSA certificates from the Keychain, eIDAS and PIV cards. Sites written for the CryptoPro plugin sign through Pier with no plugin.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="Pier's signing window: an invoice is signed with a certificate on a smart card, and the card asks for its own PIN">
               <div class="ui ui-panel pv">
                 <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>Sign a document</b></div>
                 <dl class="pv__rows">
-                  <div><dt>Asks</dt><dd>Warehouse app</dd></div>
-                  <div><dt>Document</dt><dd>Transfer 1184.xml</dd></div>
-                  <div><dt>Certificate</dt><dd>Qualified, GOST, on a token</dd></div>
+                  <div><dt>Asks</dt><dd>Accounting</dd></div>
+                  <div><dt>Document</dt><dd>Invoice 2026-0412.pdf</dd></div>
+                  <div><dt>Certificate</dt><dd>Qualified, RSA, smart card</dd></div>
+                  <div><dt>PIN</dt><dd>The card asks for it</dd></div>
                 </dl>
-                <div class="pv__pin"><span>PIN</span><span class="pv__field">••••••</span></div>
                 <div class="pv__btns"><span class="pv__btn">Cancel</span><span class="pv__btn pv__btn--on">Sign</span></div>
               </div>
             </figure>
           </li>
           <li class="mo-pc__step">
-            <h3>Pier prints labels with no dialog</h3>
-            <p>Raw TSPL, ZPL or ESC/POS bytes go straight to a thermal printer: shipping labels and receipts with no PDF in between.</p>
-            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="A shipping label for order 51207 with its barcode, beside the TSPL commands that printed it">
-              <div class="ui ui-panel pv pv--print">
-                <div class="pv__label">
-                  <span class="pv__label-top">Order 51207</span>
-                  <svg class="pv__bars" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><path d="M2 0h2v40H2zm4 0h1v40H6zm3 0h3v40H9zm5 0h1v40h-1zm3 0h2v40h-2zm4 0h1v40h-1zm3 0h3v40h-3zm5 0h1v40h-1zm2 0h2v40h-2zm4 0h1v40h-1zm3 0h3v40h-3zm5 0h2v40h-2zm4 0h1v40h-1zm3 0h1v40h-1zm2 0h3v40h-3zm5 0h1v40h-1zm3 0h2v40h-2zm4 0h1v40h-1zm2 0h3v40h-3zm5 0h1v40h-1zm3 0h2v40h-2zm4 0h1v40h-1zm3 0h3v40h-3zm5 0h1v40h-1zm2 0h2v40h-2zm4 0h1v40h-1zm3 0h2v40h-2z"/></svg>
-                  <span class="pv__label-num">51207</span>
-                </div>
-                <pre class="pv__code"><code>SIZE 58 mm, 40 mm
-GAP 2 mm, 0
-CLS
-BARCODE 40,40,"128",80,1,0,2,2,"51207"
-PRINT 1</code></pre>
-              </div>
-            </figure>
-          </li>
-          <li class="mo-pc__step">
-            <h3>Runs on Windows and Linux like on macOS</h3>
-            <p>Sockets with STARTTLS, incoming connections, mDNS, device choosers, Windows Hello, a tray icon, global hotkeys and dropped files.</p>
-            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="The same features marked as working on macOS, Windows and Linux">
-              <div class="ui ui-panel pv pv--os">
-                <div class="pv__oshead">
-                  <span></span>
-                  <span><img data-icon="apple" src="assets/icons/apple.svg" alt="">macOS</span>
-                  <span><img data-icon="windows" src="assets/icons/windows.svg" alt="">Windows</span>
-                  <span><img data-icon="linux-tux" src="assets/icons/linux-tux.svg" alt="">Linux</span>
-                </div>
-                <ul class="pv__osrows">
-                  <li><span>Sockets and STARTTLS</span><i></i><i></i><i></i></li>
-                  <li><span>Incoming connections</span><i></i><i></i><i></i></li>
-                  <li><span>mDNS and Bonjour</span><i></i><i></i><i></i></li>
-                  <li><span>Device choosers</span><i></i><i></i><i></i></li>
-                  <li><span>Tray and hotkeys</span><i></i><i></i><i></i></li>
-                  <li><span>Dropped files</span><i></i><i></i><i></i></li>
-                </ul>
+            <h3>Notifications keep coming after you quit</h3>
+            <p>With your consent an app stays in the menu bar after Command-Q, keeps its connection and starts at login. Quit from the menu bar to stop it.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="A chat app quit with Command-Q still shows a new message notification; its menu bar item offers Open and Quit">
+              <div class="ui ui-panel pv">
+                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>Team chat</b></div>
+                <dl class="pv__rows">
+                  <div><dt>Window</dt><dd>Closed with Command-Q</dd></div>
+                  <div><dt>New message</dt><dd>Anna: the release is out</dd></div>
+                  <div><dt>At login</dt><dd>Starts hidden</dd></div>
+                </dl>
+                <div class="pv__btns"><span class="pv__btn">Quit</span><span class="pv__btn pv__btn--on">Open</span></div>
               </div>
             </figure>
           </li>
