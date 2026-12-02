@@ -1,17 +1,25 @@
 # Pier
 
-Pier превращает сайты в настольные приложения: своё окно, иконка в Dock, меню
-и управление с клавиатуры. Сейчас — macOS; Windows следующая, Linux за ней.
+Pier превращает сайты в настольные приложения: своё окно, иконка в Dock или на
+панели задач, меню и управление с клавиатуры. macOS и Windows; Linux — следующий.
 
-Сайт продукта: <https://roman-yerin.github.io/pier/>
+Сайт продукта: <https://pier.bythe.net>. Каталог приложений: <https://apps.bythe.net>.
 
 ## Установка
 
-1. Скачайте [Pier.dmg](https://github.com/roman-yerin/pier/releases/latest/download/Pier.dmg).
-2. Перетащите Pier в «Программы» и откройте его один раз.
+**macOS.** Скачайте [Pier.dmg](https://github.com/pier-web/pier/releases/latest/download/Pier.dmg),
+перетащите Pier в «Программы» и откройте его один раз. Pier подписан Developer ID и
+нотаризован Apple — открывается без предупреждений. Нужна macOS 14 или новее, Apple
+Silicon или Intel.
 
-Pier подписан Developer ID и нотаризован Apple — открывается без
-предупреждений. Нужна macOS 14 или новее, Apple Silicon или Intel.
+**Windows 10 и 11.** Скачайте установщик —
+[x64](https://github.com/pier-web/pier/releases/latest/download/Pier-Setup-x64.exe) или
+[ARM64](https://github.com/pier-web/pier/releases/latest/download/Pier-Setup-arm64.exe) —
+и запустите: Pier ставится в профиль пользователя, без прав администратора. Установщик
+не подписан Authenticode, поэтому при первом запуске Windows покажет «Windows
+защитила ваш компьютер» — «Подробнее» → «Выполнить в любом случае».
+
+Обновления Pier ставит сам; каждый выпуск подписан (`SHA256SUMS` и `SHA256SUMS.sig`).
 
 ## Как пользоваться
 
@@ -20,8 +28,8 @@ Pier подписан Developer ID и нотаризован Apple — откр�
 3. Подтвердите установку — Pier соберёт приложение и откроет его с того же
    места, где вы были на сайте.
 
-Приложения лежат в папке «Программы → Pier», их находят Spotlight и Launchpad.
-Чтобы удалить приложение, перетащите его в Корзину.
+На macOS приложения лежат в папке «Программы → Pier», их находят Spotlight и
+Launchpad; на Windows — в меню «Пуск». Удалить приложение можно из Pier Home.
 
 ## Для сайтов
 
@@ -37,4 +45,4 @@ Pier загружает манифест, при первом запуске с�
 доступен `window.epwa` — меню, Dock, фоновый режим, файлы, порты и устройства.
 
 Если Pier ещё не установлен, ссылка `epwa://` ничего не откроет — покажите
-пользователю ссылку на [последний релиз](https://github.com/roman-yerin/pier/releases/latest).
+пользователю ссылку на [последний релиз](https://github.com/pier-web/pier/releases/latest).
