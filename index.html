@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pier: a desktop runtime for web apps on macOS and Windows</title>
-<meta name="description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices. Free, version 0.9.3.">
+<meta name="description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices. Free, version 0.10.0.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pier: a desktop runtime for web apps on macOS and Windows">
 <meta property="og:description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices.">
@@ -92,7 +92,7 @@
             </div>
             <a class="menu-card span-3 start-10" href="#new">
               <div class="panel"><img class="frame__img" src="assets/pier-home-820.png" alt="The Pier window with two installed apps" width="820" height="252" loading="lazy"></div>
-              <span class="t-card">Pier 0.9.3</span>
+              <span class="t-card">Pier 0.10.0</span>
               <span class="t-small muted">GOST signatures and raw printing</span>
             </a>
           </div>
@@ -116,7 +116,7 @@
   <section class="hero hero--split" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
-        <p class="hero__kicker"><span data-dl-note>Version 0.9.3 for macOS 14 and later, 8.1 MB</span></p>
+        <p class="hero__kicker"><span data-dl-note>Version 0.10.0 for macOS 14 and later, 8.7 MB</span></p>
         <h1 id="hero-h">A desktop runtime for your web app</h1>
         <p class="hero__lead">Pier reads the manifest your site already ships and opens it as an app on macOS and Windows, with the files, ports and devices a browser keeps out of reach.</p>
         <div class="btn-row">
@@ -254,7 +254,7 @@
         </div>
         <div class="span-4 stack-2">
           <h3 class="t-card">Desktop apps update with your site</h3>
-          <p>The app loads your pages, so a deploy reaches every installed copy at once.</p>
+          <p>By default the app loads your pages, so a deploy reaches every installed copy at once. Publish a version and a signed release when you want offline start and updates people approve.</p>
         </div>
       </div>
     </div>
@@ -371,51 +371,50 @@
   <section class="section ground-inverse" id="new" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="new-h">
     <div class="wrap mo-pc__grid">
       <div class="mo-pc__text">
-        <h2 id="new-h">What is new in 0.9</h2>
+        <h2 id="new-h">What is new in 0.10</h2>
         <ol class="mo-pc__steps">
           <li class="mo-pc__step">
-            <h3>A hardware key guards an app's secrets</h3>
-            <p>Register a YubiKey or any FIDO2 key once. A secret sealed to it stays locked until someone touches the key, even if the files are copied.</p>
-            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="Pier asks to touch the security key before the mail app opens its saved password">
+            <h3>An app keeps its own copy and opens offline</h3>
+            <p>A site that publishes a version and a release list is stored on the machine. The app opens from that copy, at the same address, with or without a network, and it never changes behind your back.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="The Passwords app opens from its stored copy of version 1.4.0 while the Mac is offline">
               <div class="ui ui-panel pv">
-                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>Touch your security key</b></div>
+                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>Passwords</b></div>
                 <dl class="pv__rows">
-                  <div><dt>Asks</dt><dd>Mail</dd></div>
-                  <div><dt>Why</dt><dd>Open the saved password</dd></div>
-                  <div><dt>Key</dt><dd>YubiKey 5C, registered</dd></div>
+                  <div><dt>Version</dt><dd>1.4.0, stored copy</dd></div>
+                  <div><dt>Network</dt><dd>Offline</dd></div>
+                  <div><dt>Address</dt><dd>apps.bythe.net</dd></div>
                 </dl>
-                <div class="pv__btns"><span class="pv__btn">Cancel</span><span class="pv__btn pv__btn--on">Waiting for touch</span></div>
+                <div class="pv__btns"><span class="pv__btn pv__btn--on">Opened</span></div>
               </div>
             </figure>
           </li>
           <li class="mo-pc__step">
-            <h3>Pier signs with smart cards, not only GOST</h3>
-            <p>RSA and ECDSA certificates from the Keychain, eIDAS and PIV cards. Sites written for the CryptoPro plugin sign through Pier with no plugin.</p>
-            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="Pier's signing window: an invoice is signed with a certificate on a smart card, and the card asks for its own PIN">
+            <h3>You choose when an app updates, and you can go back</h3>
+            <p>A new version downloads in the background and waits for your click. Before it installs, Pier keeps a snapshot of the code and the app's data, so one command returns the app to the moment before the update.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="A bar in the app window offers version 1.5.0 with release notes and an Update button; the app menu offers to restore the previous version">
               <div class="ui ui-panel pv">
-                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>Sign a document</b></div>
+                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>Version 1.5.0 is available</b></div>
                 <dl class="pv__rows">
-                  <div><dt>Asks</dt><dd>Accounting</dd></div>
-                  <div><dt>Document</dt><dd>Invoice 2026-0412.pdf</dd></div>
-                  <div><dt>Certificate</dt><dd>Qualified, RSA, smart card</dd></div>
-                  <div><dt>PIN</dt><dd>The card asks for it</dd></div>
+                  <div><dt>Now</dt><dd>1.4.0</dd></div>
+                  <div><dt>Snapshot</dt><dd>Code and data, kept</dd></div>
+                  <div><dt>Go back</dt><dd>Restore Previous Version</dd></div>
                 </dl>
-                <div class="pv__btns"><span class="pv__btn">Cancel</span><span class="pv__btn pv__btn--on">Sign</span></div>
+                <div class="pv__btns"><span class="pv__btn">What's new</span><span class="pv__btn pv__btn--on">Update</span></div>
               </div>
             </figure>
           </li>
           <li class="mo-pc__step">
-            <h3>Notifications keep coming after you quit</h3>
-            <p>With your consent an app stays in the menu bar after Command-Q, keeps its connection and starts at login. Quit from the menu bar to stop it.</p>
-            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="A chat app quit with Command-Q still shows a new message notification; its menu bar item offers Open and Quit">
+            <h3>Signed releases: a hacked server cannot ship code</h3>
+            <p>Pier shows the publisher's key at install and remembers it. Only releases signed with that key install quietly; an unsigned or foreign release does not install at all.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="Pier refuses an update for the Passwords app because it is not signed with the publisher key remembered at install">
               <div class="ui ui-panel pv">
-                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>Team chat</b></div>
+                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>Update not installed</b></div>
                 <dl class="pv__rows">
-                  <div><dt>Window</dt><dd>Closed with Command-Q</dd></div>
-                  <div><dt>New message</dt><dd>Anna: the release is out</dd></div>
-                  <div><dt>At login</dt><dd>Starts hidden</dd></div>
+                  <div><dt>App</dt><dd>Passwords</dd></div>
+                  <div><dt>Publisher key</dt><dd>Remembered at install</dd></div>
+                  <div><dt>This release</dt><dd>Not signed with it</dd></div>
                 </dl>
-                <div class="pv__btns"><span class="pv__btn">Quit</span><span class="pv__btn pv__btn--on">Open</span></div>
+                <div class="pv__btns"><span class="pv__btn pv__btn--on">Keep 1.4.0</span></div>
               </div>
             </figure>
           </li>
@@ -510,7 +509,7 @@
         <div class="span-2 footer__col"><h3>Downloads</h3><ul><li><a href="https://github.com/pier-web/pier/releases/latest/download/Pier.dmg">macOS</a></li><li><a href="https://github.com/pier-web/pier/releases/latest/download/Pier-Setup-x64.exe">Windows x64</a></li><li><a href="https://github.com/pier-web/pier/releases/latest/download/Pier-Setup-arm64.exe">Windows ARM64</a></li></ul></div>
       </div>
       <div class="footer__legal">
-        <span>&copy; 2026 Pier, version 0.9.3, ePWA API 3.0</span>
+        <span>&copy; 2026 Pier, version 0.10.0, ePWA API 3.0</span>
         <span>Product names and logos are trademarks of their owners</span>
       </div>
     </div>
@@ -521,6 +520,6 @@
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
 <script type="module" src="assets/diagrams/mount.js"></script>
-<script type="module" src="site.js?v=0.9.3"></script>
+<script type="module" src="site.js?v=0.10.0"></script>
 </body>
 </html>
