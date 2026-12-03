@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pier: a desktop runtime for web apps on macOS and Windows</title>
+<title>Pier: a desktop runtime for web apps on macOS, Windows and Linux</title>
 <meta name="description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices. Free, version 0.10.0.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Pier: a desktop runtime for web apps on macOS and Windows">
+<meta property="og:title" content="Pier: a desktop runtime for web apps on macOS, Windows and Linux">
 <meta property="og:description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -118,7 +118,7 @@
       <div class="hero__text span-5">
         <p class="hero__kicker"><span data-dl-note>Version 0.10.0 for macOS 14 and later, 8.7 MB</span></p>
         <h1 id="hero-h">A desktop runtime for your web app</h1>
-        <p class="hero__lead">Pier reads the manifest your site already ships and opens it as an app on macOS and Windows, with the files, ports and devices a browser keeps out of reach.</p>
+        <p class="hero__lead">Pier reads the manifest your site already ships and opens it as an app on macOS, Windows and Linux, with the files, ports and devices a browser keeps out of reach.</p>
         <div class="btn-row">
           <a class="btn btn--primary" href="https://github.com/pier-web/pier/releases/latest/download/Pier.dmg" data-download>Download Pier<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           <a class="btn btn--secondary" href="reference.html">Read the reference</a>
@@ -478,7 +478,7 @@
         <div class="faq span-6 start-7">
           <div class="faq__item"><h3>Does every visitor need Pier?</h3><p>Yes, installed once by hand. When the epwa:// link goes nowhere, onMissing fires and you offer the download.</p></div>
           <div class="faq__item"><h3>Is the Windows build ready?</h3><p>It is a preview for x64 and ARM64, installed per user without admin rights. It is not signed yet, so SmartScreen warns, and updates are manual.</p></div>
-                    <div class="faq__item"><h3>Is there a Pier for Linux?</h3><p>The code is there; a release is not.</p></div>
+                    <div class="faq__item"><h3>Is there a Pier for Linux?</h3><p>Yes, a preview for x86_64: a .deb for Ubuntu and Debian and a .tar.gz for other distributions. It needs WebKitGTK 4.1 from your distribution.</p></div>
           <div class="faq__item"><h3>Can an iframe in a Pier app call the bridge?</h3><p>No. It answers only the main frame of your own origin, so an ad frame or a login popup gets an error.</p></div>
           <div class="faq__item"><h3>Is GOST signing in Pier ready for real documents?</h3><p>So far it has been tested on a test container only.</p></div>
           <div class="faq__item"><h3>Where do people find apps?</h3><p><a class="link" href="https://apps.bythe.net">Pier Store</a> is the catalogue Pier installs on first launch.</p></div>
@@ -493,7 +493,7 @@
     <div class="closing__cta close--type">
       <div class="section-head">
         <h2 id="close-h">Download Pier and open your site</h2>
-        <p class="t-small muted close__os"><span><img data-icon="apple" src="assets/icons/apple.svg" alt="" class="ic-ink" width="16" height="16">macOS 14 and later</span><span><img data-icon="windows" src="assets/icons/windows.svg" alt="" width="16" height="16">Windows 10 and 11, preview</span><span><img data-icon="linux-tux" src="assets/icons/linux-tux.svg" alt="" width="16" height="16">Linux, no release yet</span></p>
+        <p class="t-small muted close__os"><span><img data-icon="apple" src="assets/icons/apple.svg" alt="" class="ic-ink" width="16" height="16">macOS 14 and later</span><span><img data-icon="windows" src="assets/icons/windows.svg" alt="" width="16" height="16">Windows 10 and 11, preview</span><span><img data-icon="linux-tux" src="assets/icons/linux-tux.svg" alt="" width="16" height="16">Linux x86_64, preview</span></p>
       </div>
       <a class="btn btn--primary btn--xl btn--wide" href="https://github.com/pier-web/pier/releases/latest/download/Pier.dmg" data-download>Download Pier<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
@@ -520,6 +520,6 @@
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
 <script type="module" src="assets/diagrams/mount.js"></script>
-<script type="module" src="site.js?v=0.10.0"></script>
+<script type="module" src="site.js?v=0.10.0-linux"></script>
 </body>
 </html>
