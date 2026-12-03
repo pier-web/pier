@@ -19,17 +19,24 @@ Silicon или Intel.
 не подписан Authenticode, поэтому при первом запуске Windows покажет «Windows
 защитила ваш компьютер» — «Подробнее» → «Выполнить в любом случае».
 
-**Linux (x86_64, предварительная версия).** Ubuntu и Debian:
-[Pier-linux-x86_64.deb](https://github.com/pier-web/pier/releases/latest/download/Pier-linux-x86_64.deb)
-(`sudo apt install ./Pier-linux-x86_64.deb` — зависимости, включая WebKitGTK 4.1, поставятся
-сами). Другие дистрибутивы:
-[Pier-linux-x86_64.tar.gz](https://github.com/pier-web/pier/releases/latest/download/Pier-linux-x86_64.tar.gz) —
-распакуйте и запустите `Pier/pier`; нужна системная WebKitGTK 4.1. При первом запуске Pier
-добавит себя в меню приложений и станет обработчиком ссылок `epwa://`. Обновлять Pier на
-Linux пока нужно вручную.
+**Linux (x86_64, предварительная версия).** Нужна системная WebKitGTK 4.1 (Ubuntu 24.04+,
+Debian 13+, Fedora 40+, openSUSE Tumbleweed).
+- Любой дистрибутив: [Pier-linux-x86_64.AppImage](https://github.com/pier-web/pier/releases/latest/download/Pier-linux-x86_64.AppImage) —
+  положите в удобную папку, сделайте исполняемым (`chmod +x`) и запустите.
+- Ubuntu и Debian: [Pier-linux-x86_64.deb](https://github.com/pier-web/pier/releases/latest/download/Pier-linux-x86_64.deb)
+  (`sudo apt install ./Pier-linux-x86_64.deb` — зависимости поставятся сами).
+- Fedora и openSUSE: [Pier-linux-x86_64.rpm](https://github.com/pier-web/pier/releases/latest/download/Pier-linux-x86_64.rpm)
+  (`sudo dnf install ./Pier-linux-x86_64.rpm`).
+- Без установки: [Pier-linux-x86_64.tar.gz](https://github.com/pier-web/pier/releases/latest/download/Pier-linux-x86_64.tar.gz) —
+  распакуйте и запустите `Pier/pier`.
 
-Обновления Pier ставит сам; выпуски подписаны ключом Ed25519 Pier (`SHA256SUMS` и
-`SHA256SUMS.sig`), апдейтеры на macOS и Windows проверяют подпись до установки.
+При первом запуске Pier добавит себя в меню приложений и станет обработчиком ссылок
+`epwa://`.
+
+Обновления Pier ставит сам на всех платформах; выпуски подписаны ключом Ed25519 Pier
+(`SHA256SUMS` и `SHA256SUMS.sig`), апдейтер проверяет подпись до установки. На Linux
+AppImage и папка из `.tar.gz` обновляются заменой файла, `.deb` и `.rpm` — новым пакетом
+с запросом пароля администратора.
 
 ## Как пользоваться
 

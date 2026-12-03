@@ -5,13 +5,13 @@ const FILES = {
   macos: `${RELEASES}/download/Pier.dmg`,
   'windows-x64': `${RELEASES}/download/Pier-Setup-x64.exe`,
   'windows-arm64': `${RELEASES}/download/Pier-Setup-arm64.exe`,
-  linux: `${RELEASES}/download/Pier-linux-x86_64.deb`,
+  linux: `${RELEASES}/download/Pier-linux-x86_64.AppImage`,
 };
 const NOTES = {
   macos: 'Version 0.10.0 for macOS 14 and later, 8.7 MB',
   'windows-x64': 'Version 0.10.0 preview for Windows 10 and 11, x64',
   'windows-arm64': 'Version 0.10.0 preview for Windows 10 and 11, ARM64',
-  linux: 'Version 0.10.0 preview for Linux x86_64: .deb for Ubuntu and Debian; .tar.gz on the release page',
+  linux: 'Version 0.10.0 preview for Linux x86_64, AppImage; .deb and .rpm on the release page',
   other: 'Version 0.10.0 for macOS, Windows and Linux',
 };
 
