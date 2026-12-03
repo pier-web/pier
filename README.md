@@ -1,7 +1,7 @@
 # Pier
 
 Pier превращает сайты в настольные приложения: своё окно, иконка в Dock или на
-панели задач, меню и управление с клавиатуры. macOS и Windows; хост для Linux есть в коде, но выпуска пока нет.
+панели задач, меню и управление с клавиатуры. macOS, Windows и Linux (предварительная версия).
 
 Сайт продукта: <https://pier.bythe.net>. Каталог приложений: <https://apps.bythe.net>.
 
@@ -18,6 +18,15 @@ Silicon или Intel.
 и запустите: Pier ставится в профиль пользователя, без прав администратора. Установщик
 не подписан Authenticode, поэтому при первом запуске Windows покажет «Windows
 защитила ваш компьютер» — «Подробнее» → «Выполнить в любом случае».
+
+**Linux (x86_64, предварительная версия).** Ubuntu и Debian:
+[Pier-linux-x86_64.deb](https://github.com/pier-web/pier/releases/latest/download/Pier-linux-x86_64.deb)
+(`sudo apt install ./Pier-linux-x86_64.deb` — зависимости, включая WebKitGTK 4.1, поставятся
+сами). Другие дистрибутивы:
+[Pier-linux-x86_64.tar.gz](https://github.com/pier-web/pier/releases/latest/download/Pier-linux-x86_64.tar.gz) —
+распакуйте и запустите `Pier/pier`; нужна системная WebKitGTK 4.1. При первом запуске Pier
+добавит себя в меню приложений и станет обработчиком ссылок `epwa://`. Обновлять Pier на
+Linux пока нужно вручную.
 
 Обновления Pier ставит сам; выпуски подписаны ключом Ed25519 Pier (`SHA256SUMS` и
 `SHA256SUMS.sig`), апдейтеры на macOS и Windows проверяют подпись до установки.
