@@ -621,6 +621,9 @@ export function shader(el, spec) {
   // released: no WebGL context right now (before the element is first seen, or freed by the budget)
   let canvas = null, gl = null, gl2 = false, prog = null, buf = null, locs = {}, lost = false, released = true;
   let width = 0, height = 0, dpr = 1, scale = 1, dirty = true, shown = false, fallbackOn = false;
+  // a lower resolution chosen after a frame is applied before the next one: resizing the canvas clears it,
+  // and a canvas cleared after drawing shows an empty frame (a blink)
+  let refit = false;
   let custom = {};
   const mouse = [0, 0, 0], mouseTarget = [0, 0, 0];
   const perf = { n: 0, sum: 0, warm: 0 };
@@ -734,6 +737,7 @@ export function shader(el, spec) {
     if (fallbackOn) return;
     if (released) { if (!lc.visible) return; init(); fit(false); }
     if (!gl || lost || !prog) return;
+    if (refit) { refit = false; fit(false); }
     inst.seen = performance.now();
     if (spec.pointer && dt > 0) {
       const k = 1 - Math.exp(-dt * 7);
@@ -767,7 +771,7 @@ export function shader(el, spec) {
     // dt is the gap between draws, so a capped effect (fps 30: about 33 ms on an idle GPU) is slow only
     // when that gap clearly exceeds its own frame interval
     const slow = Math.max(1 / 42, 1.4 / Math.min(60, Math.max(1, spec.fps ?? 60)));
-    if (avg > slow && scale > 0.55) { scale = Math.max(0.5, scale * 0.82); fit(false); }
+    if (avg > slow && scale > 0.55) { scale = Math.max(0.5, scale * 0.82); refit = true; }
   }
 
   function fit(redraw) {
