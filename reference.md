@@ -2378,32 +2378,6 @@ Result
 Errors
 : `E_UNAVAILABLE`, `E_DENIED`
 
-#### `epwa.app.process`
-
-State of the program shipped with the app, with its loopback address and token (only the app's own main frame gets them).
-
-Result
-: [ProcessInfo](#processinfo)
-
-Permission
-: `process`
-
-Errors
-: `E_DENIED`, `E_UNAVAILABLE`
-
-#### `epwa.app.restartProcess`
-
-Restart the shipped program now (the crash counter starts over). Resolves with the state after the restart request.
-
-Result
-: [ProcessInfo](#processinfo)
-
-Permission
-: `process`
-
-Errors
-: `E_DENIED`, `E_UNAVAILABLE`
-
 #### `epwa.app.setKiosk`
 
 Turn kiosk mode on or off. On: full screen, the window cannot be closed or left by the usual means (Cmd+Q, Alt+F4, close button, close()); leaving needs the administrator PIN, which Pier asks for in its own dialog. The page passes only the PBKDF2-HMAC-SHA256 hash of the PIN, never the PIN. While the kiosk is on, turning it off or changing the hash needs the current PIN too.
@@ -2496,7 +2470,6 @@ Errors
 | `screens-wake` | The displays woke up. Turned on by `power.watchSystem`. | {} |
 | `screen-lock` | The screen was locked. Turned on by `power.watchSystem`. | {} |
 | `screen-unlock` | The screen was unlocked. Turned on by `power.watchSystem`. | {} |
-| `process-state` | The shipped program changed state (started, crashed, restarting, failed). | [ProcessInfo](#processinfo) |
 | `update-pending` | An update is ready but held by holdUpdates(true); it is applied when the hold is released. | { version: string \| null } |
 
 ## Error codes
@@ -2534,7 +2507,6 @@ Declared as `"epwa": {"permissions": [...]}` in `manifest.webmanifest`.
 | `printers` | printing directly to your printers (labels, receipts) | no |
 | `signature` | your electronic signature (GOST tokens, smart cards, certificates in the system) — you confirm each signature | yes |
 | `keys` | cryptographic keys bound to this device (they cannot be exported) | no |
-| `process` | running a helper program shipped with the app on this computer (it listens only on this computer and only the app can reach it) | no |
 | `kiosk` | kiosk mode — full screen that cannot be closed without the administrator PIN the app sets | no |
 
 ## Capabilities
@@ -3043,17 +3015,6 @@ A signer in a sign.verify report.
 | `signers` | { certificate: [SignCertificate](#signcertificate), signingTime?: number, timestampTime?: number, digestAlgorithm: string, signatureAlgorithm: string }[] | yes |
 | `certificates` | [SignCertificate](#signcertificate)[] | yes |
 | `archiveTimestamps` | number[] | yes |
-
-### ProcessInfo
-
-| Field | Type | Required |
-| --- | --- | --- |
-| `state` | `none` \| `downloading` \| `starting` \| `running` \| `restarting` \| `failed` \| `stopped` | yes |
-| `url` | string \| null | yes |
-| `token` | string \| null | yes |
-| `restarts` | integer | yes |
-| `pid` | integer \| null | yes |
-| `error` | string \| null | yes |
 
 ### KioskState
 
