@@ -389,15 +389,15 @@
             </figure>
           </li>
           <li class="mo-pc__step">
-            <h3>An app can ship its own helper process</h3>
-            <p>Pier downloads the helper from the app's signed release, checks its hash, starts it, restarts it after a crash and stops it with the app. The page gets its address and a token — for example a local coordinator that keeps working without the internet.</p>
-            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="Pier runs the Packplace coordinator shipped in the app's signed release and restarted it after a crash">
+            <h3>A web app can bring a local server with it</h3>
+            <p>When a page needs more than a page can do — a database on the machine, a service that works without the internet — the site adds a native program to its release. Pier installs it with the app, checks it against the signed release, keeps it running next to the window and stops it when the app quits. Packplace runs its order coordinator this way, so packing goes on when the network is down.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="Pier runs the Packplace order coordinator, a program from the app's signed release, next to the app window">
               <div class="ui ui-panel pv">
-                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>packplace-coordinator</b></div>
+                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>Packplace · local server</b></div>
                 <dl class="pv__rows">
-                  <div><dt>From</dt><dd>Signed release 2.3.0</dd></div>
-                  <div><dt>Hash</dt><dd>Matches the release</dd></div>
-                  <div><dt>Restarts</dt><dd>1, after a crash</dd></div>
+                  <div><dt>Program</dt><dd>Order coordinator</dd></div>
+                  <div><dt>Came with</dt><dd>Signed release 2.3.0</dd></div>
+                  <div><dt>Network</dt><dd>Not needed</dd></div>
                 </dl>
                 <div class="pv__btns"><span class="pv__btn pv__btn--on">Running</span></div>
               </div>
