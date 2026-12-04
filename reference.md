@@ -641,10 +641,10 @@ Errors
 Write a file atomically (or append); missing folders are created.
 
 Parameters
-: `handle`?: handle, `path`?: string, `data`: bytes, `encoding`?: `utf8` \| `base64` = `"utf8"`, `append`?: boolean = `false`
+: `handle`?: handle, `path`?: string, `data`: bytes, `encoding`?: `utf8` \| `base64` = `"utf8"`, `append`?: boolean = `false`, `durable`?: boolean = `false`
 
 Result
-: { size: integer }
+: { size: integer, durable: boolean }
 
 Permission
 : `files`
@@ -1721,13 +1721,13 @@ Errors
 
 ### `sign.*`
 
-Electronic signature behind one API: qualified GOST signature on a Rutoken or a CryptoPro container on disk without CryptoPro CSP or browser plug-ins (jex), and X.509 RSA/ECDSA keys from the system store and smart cards (EU eIDAS cards, corporate PIV, YubiKey). Every signature goes through a host dialog; GOST asks for the PIN in it, X.509 leaves the PIN to the system's own prompt. The PIN never reaches the page.
+Electronic signature behind one API: qualified GOST signature on a Rutoken or a CryptoPro container on disk without CryptoPro CSP or browser plug-ins (jex), and X.509 RSA/ECDSA keys from the system store and smart cards (EU eIDAS cards, corporate PIV, YubiKey). Where CryptoPro CSP (a certified cryptographic tool) is installed, GOST certificates of its personal store are signed by CSP itself and take precedence over jex: that is the legally significant path (provider: "cryptopro"). Every signature goes through a host dialog; jex GOST asks for the PIN in it, X.509 and CryptoPro CSP leave the PIN to their own prompt. The PIN never reaches the page.
 
 Needs `signature` in the manifest.
 
 #### `epwa.sign.certificates`
 
-Signing certificates: GOST ones on the connected tokens and in the container folders, and X.509 ones with a private key in the system store (only those usable for signing: RSA 2048+/ECDSA P-256/P-384, not a CA, key usage allows digitalSignature or nonRepudiation; expired ones are listed with valid: false). No PIN; if a token hides its GOST certificates behind the PIN, needsPin is true and unlock: true makes the host ask for it.
+Signing certificates: GOST ones on the connected tokens and in the container folders, GOST ones of the CryptoPro CSP personal store (provider: "cryptopro"; a certificate whose key is in both CSP and a jex container is listed once, as cryptopro), and X.509 ones with a private key in the system store (only those usable for signing: RSA 2048+/ECDSA P-256/P-384, not a CA, key usage allows digitalSignature or nonRepudiation; expired ones are listed with valid: false). No PIN; if a token hides its GOST certificates behind the PIN, needsPin is true and unlock: true makes the host ask for it.
 
 Parameters
 : `unlock`?: boolean = `false`
@@ -1743,7 +1743,7 @@ Errors
 
 #### `epwa.sign.sign`
 
-Sign data (up to 64 MB) as CAdES-BES or CAdES-T: CMS SignedData with signingCertificateV2. Before each signature the host shows who asks, the certificate owner, the size, SHA-256, name and first lines of the data. GOST: the dialog has a PIN field, a wrong PIN repeats it with the attempts left. X.509: the dialog only confirms; RSA PKCS#1 v1.5 SHA-256 or ECDSA (SHA-256/384) by the system key, which asks for a smart card PIN itself.
+Sign data (up to 64 MB) as CAdES-BES or CAdES-T: CMS SignedData with signingCertificateV2. Before each signature the host shows who asks, the certificate owner, the size, SHA-256, name and first lines of the data. GOST: the dialog has a PIN field, a wrong PIN repeats it with the attempts left. CryptoPro CSP (provider "cryptopro"): the dialog only confirms and CSP asks for the PIN in its own window; CAdES-BES, attached or detached (CAdES-T is not supported on this path yet, E_UNSUPPORTED). X.509: the dialog only confirms; RSA PKCS#1 v1.5 SHA-256 or ECDSA (SHA-256/384) by the system key, which asks for a smart card PIN itself.
 
 Parameters
 : `certificate`: string, `data`: bytes, `encoding`?: `utf8` \| `base64` = `"utf8"`, `detached`?: boolean = `false`, `level`?: `bes` \| `t` = `"bes"`, `tsa`?: string, `name`?: string
@@ -1782,6 +1782,38 @@ Parameters
 
 Result
 : [SignInspection](#signinspection)
+
+Permission
+: `signature`, plus a question to the person
+
+Errors
+: `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
+
+#### `epwa.sign.addContainer`
+
+Add a CryptoPro key container from disk (a folder with header.key, masks.key, primary.key and the other *.key files, e.g. ivanov.000) to Pier's per-user container store, so sign.certificates lists it and sign.sign signs with it. Without a handle the host shows its own folder dialog. The folder is copied, never moved; the same key added twice is not copied again; a name taken by another key gets a suffix (ivanov.000-2) and the existing container is never overwritten. The certificate is read from header.key without the password; a container without a certificate is refused. The store is shared by the user's apps, but only apps with the signature permission and consent see it.
+
+Parameters
+: `handle`?: handle, `path`?: string
+
+Result
+: { certificates: [SignCertificate](#signcertificate)[] }
+
+Permission
+: `signature`, plus a question to the person
+
+Errors
+: `E_BAD_PARAMS`, `E_CANCELLED`, `E_DENIED`, `E_UNAVAILABLE`
+
+#### `epwa.sign.removeContainer`
+
+Delete a container that sign.addContainer put into Pier's store (certificates with removable: true). The host asks the user to confirm in its own dialog, naming the app and the certificate owner. Tokens, the CryptoPro CSP store and its folder, PIER_SIGN_CONTAINERS folders are never touched: such a certificate is E_DENIED before any dialog. The folder the container was added from is not touched either.
+
+Parameters
+: `certificate`: string
+
+Result
+: { removed: boolean }
 
 Permission
 : `signature`, plus a question to the person
@@ -2346,6 +2378,68 @@ Result
 Errors
 : `E_UNAVAILABLE`, `E_DENIED`
 
+#### `epwa.app.process`
+
+State of the program shipped with the app, with its loopback address and token (only the app's own main frame gets them).
+
+Result
+: [ProcessInfo](#processinfo)
+
+Permission
+: `process`
+
+Errors
+: `E_DENIED`, `E_UNAVAILABLE`
+
+#### `epwa.app.restartProcess`
+
+Restart the shipped program now (the crash counter starts over). Resolves with the state after the restart request.
+
+Result
+: [ProcessInfo](#processinfo)
+
+Permission
+: `process`
+
+Errors
+: `E_DENIED`, `E_UNAVAILABLE`
+
+#### `epwa.app.setKiosk`
+
+Turn kiosk mode on or off. On: full screen, the window cannot be closed or left by the usual means (Cmd+Q, Alt+F4, close button, close()); leaving needs the administrator PIN, which Pier asks for in its own dialog. The page passes only the PBKDF2-HMAC-SHA256 hash of the PIN, never the PIN. While the kiosk is on, turning it off or changing the hash needs the current PIN too.
+
+Parameters
+: `enabled`?: boolean = `true`, `pinHash`?: string, `salt`?: string, `iterations`?: integer = `100000`
+
+Result
+: [KioskState](#kioskstate)
+
+Permission
+: `kiosk`
+
+Errors
+: `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
+
+#### `epwa.app.getKiosk`
+
+Whether kiosk mode is on.
+
+Result
+: [KioskState](#kioskstate)
+
+#### `epwa.app.holdUpdates`
+
+Tell Pier not to apply app updates right now (hold: true) or that it may (hold: false). A ready update waits and is applied once when the hold is released; the page's state is kept until then. The hold ends by itself when the page goes away. An app that uses this also gets quiet updates applied as soon as they are ready and nothing is held.
+
+Parameters
+: `hold`?: boolean = `true`
+
+Result
+: [UpdateHoldState](#updateholdstate)
+
+Errors
+: `E_UNAVAILABLE`
+
 ## Events
 
 `epwa.on(event, handler)` returns an unsubscribe function.
@@ -2402,6 +2496,8 @@ Errors
 | `screens-wake` | The displays woke up. Turned on by `power.watchSystem`. | {} |
 | `screen-lock` | The screen was locked. Turned on by `power.watchSystem`. | {} |
 | `screen-unlock` | The screen was unlocked. Turned on by `power.watchSystem`. | {} |
+| `process-state` | The shipped program changed state (started, crashed, restarting, failed). | [ProcessInfo](#processinfo) |
+| `update-pending` | An update is ready but held by holdUpdates(true); it is applied when the hold is released. | { version: string \| null } |
 
 ## Error codes
 
@@ -2438,6 +2534,8 @@ Declared as `"epwa": {"permissions": [...]}` in `manifest.webmanifest`.
 | `printers` | printing directly to your printers (labels, receipts) | no |
 | `signature` | your electronic signature (GOST tokens, smart cards, certificates in the system) — you confirm each signature | yes |
 | `keys` | cryptographic keys bound to this device (they cannot be exported) | no |
+| `process` | running a helper program shipped with the app on this computer (it listens only on this computer and only the app can reach it) | no |
+| `kiosk` | kiosk mode — full screen that cannot be closed without the administrator PIN the app sets | no |
 
 ## Capabilities
 
@@ -2873,7 +2971,7 @@ X.500 name of a certificate with the Russian registry and EU eIDAS fields; absen
 
 ### SignCertificate
 
-A signing certificate: GOST (kind: "gost", from a token or a CryptoPro container) or X.509 (kind: "x509", RSA/ECDSA from the system store or a smart card). From a listing source is set; from a signature it is not.
+A signing certificate: GOST (kind: "gost", from a token, a CryptoPro container or the CryptoPro CSP personal store) or X.509 (kind: "x509", RSA/ECDSA from the system store or a smart card). From a listing source is set; from a signature it is not.
 
 | Field | Type | Required |
 | --- | --- | --- |
@@ -2891,7 +2989,9 @@ A signing certificate: GOST (kind: "gost", from a token or a CryptoPro container
 | `keySize` | integer | no |
 | `keyUsage` | string[] | no |
 | `qualified` | boolean | no |
-| `source` | `token` \| `disk` \| `keychain` \| `windows-store` \| `pkcs11` | no |
+| `source` | `token` \| `disk` \| `cryptopro` \| `keychain` \| `windows-store` \| `pkcs11` | no |
+| `provider` | `cryptopro` \| `jex` \| `system` | no |
+| `removable` | boolean | no |
 | `hardware` | boolean | no |
 | `reader` | string | no |
 | `containerName` | string | no |
@@ -2943,4 +3043,28 @@ A signer in a sign.verify report.
 | `signers` | { certificate: [SignCertificate](#signcertificate), signingTime?: number, timestampTime?: number, digestAlgorithm: string, signatureAlgorithm: string }[] | yes |
 | `certificates` | [SignCertificate](#signcertificate)[] | yes |
 | `archiveTimestamps` | number[] | yes |
+
+### ProcessInfo
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `state` | `none` \| `downloading` \| `starting` \| `running` \| `restarting` \| `failed` \| `stopped` | yes |
+| `url` | string \| null | yes |
+| `token` | string \| null | yes |
+| `restarts` | integer | yes |
+| `pid` | integer \| null | yes |
+| `error` | string \| null | yes |
+
+### KioskState
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `enabled` | boolean | yes |
+
+### UpdateHoldState
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `held` | boolean | yes |
+| `pending` | boolean | yes |
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pier: a desktop runtime for web apps on macOS, Windows and Linux</title>
-<meta name="description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices. Free, version 0.10.0.">
+<meta name="description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices. Free, version 0.12.0.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pier: a desktop runtime for web apps on macOS, Windows and Linux">
 <meta property="og:description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices.">
@@ -92,7 +92,7 @@
             </div>
             <a class="menu-card span-3 start-10" href="#new">
               <div class="panel"><img class="frame__img" src="assets/pier-home-820.png" alt="The Pier window with two installed apps" width="820" height="252" loading="lazy"></div>
-              <span class="t-card">Pier 0.10.0</span>
+              <span class="t-card">Pier 0.12.0</span>
               <span class="t-small muted">GOST signatures and raw printing</span>
             </a>
           </div>
@@ -116,7 +116,7 @@
   <section class="hero hero--split" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
-        <p class="hero__kicker"><span data-dl-note>Version 0.10.0 for macOS 14 and later, 8.7 MB</span></p>
+        <p class="hero__kicker"><span data-dl-note>Version 0.12.0 for macOS 14 and later, 9.1 MB</span></p>
         <h1 id="hero-h">A desktop runtime for your web app</h1>
         <p class="hero__lead">Pier reads the manifest your site already ships and opens it as an app on macOS, Windows and Linux, with the files, ports and devices a browser keeps out of reach.</p>
         <div class="btn-row">
@@ -265,7 +265,7 @@
     <div class="wrap">
       <div class="group">
         <div class="section-head">
-          <h2 id="bridge-h">What your page can reach. <span class="muted">160 methods and 50 events, each behind a permission.</span></h2>
+          <h2 id="bridge-h">What your page can reach. <span class="muted">181 methods and 52 events, each behind a permission.</span></h2>
         </div>
         <div class="grid">
           <article class="card card--row card--open span-6 m-nolift">
@@ -371,50 +371,50 @@
   <section class="section ground-inverse" id="new" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="new-h">
     <div class="wrap mo-pc__grid">
       <div class="mo-pc__text">
-        <h2 id="new-h">What is new in 0.10</h2>
+        <h2 id="new-h">What is new in 0.12</h2>
         <ol class="mo-pc__steps">
           <li class="mo-pc__step">
-            <h3>An app keeps its own copy and opens offline</h3>
-            <p>A site that publishes a version and a release list is stored on the machine. The app opens from that copy, at the same address, with or without a network, and it never changes behind your back.</p>
-            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="The Passwords app opens from its stored copy of version 1.4.0 while the Mac is offline">
+            <h3>A workstation, not a browser tab</h3>
+            <p>An app can lock its window full screen: closing it takes the administrator PIN, asked in Pier's own window, while logging out and shutting down still work. Updates wait until the work in progress is saved, and a durable write returns only once the data is on the disk.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="The Packplace packing station runs in kiosk mode: full screen, closed only with the administrator PIN, update postponed while a label is being printed">
               <div class="ui ui-panel pv">
-                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>Passwords</b></div>
+                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>Packplace · kiosk</b></div>
                 <dl class="pv__rows">
-                  <div><dt>Version</dt><dd>1.4.0, stored copy</dd></div>
-                  <div><dt>Network</dt><dd>Offline</dd></div>
-                  <div><dt>Address</dt><dd>apps.bythe.net</dd></div>
+                  <div><dt>Window</dt><dd>Full screen</dd></div>
+                  <div><dt>Close</dt><dd>Administrator PIN</dd></div>
+                  <div><dt>Update</dt><dd>After the label is confirmed</dd></div>
                 </dl>
-                <div class="pv__btns"><span class="pv__btn pv__btn--on">Opened</span></div>
+                <div class="pv__btns"><span class="pv__btn pv__btn--on">Locked</span></div>
               </div>
             </figure>
           </li>
           <li class="mo-pc__step">
-            <h3>You choose when an app updates, and you can go back</h3>
-            <p>A new version downloads in the background and waits for your click. Before it installs, Pier keeps a snapshot of the code and the app's data, so one command returns the app to the moment before the update.</p>
-            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="A bar in the app window offers version 1.5.0 with release notes and an Update button; the app menu offers to restore the previous version">
+            <h3>An app can ship its own helper process</h3>
+            <p>Pier downloads the helper from the app's signed release, checks its hash, starts it, restarts it after a crash and stops it with the app. The page gets its address and a token — for example a local coordinator that keeps working without the internet.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="Pier runs the Packplace coordinator shipped in the app's signed release and restarted it after a crash">
               <div class="ui ui-panel pv">
-                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>Version 1.5.0 is available</b></div>
+                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>packplace-coordinator</b></div>
                 <dl class="pv__rows">
-                  <div><dt>Now</dt><dd>1.4.0</dd></div>
-                  <div><dt>Snapshot</dt><dd>Code and data, kept</dd></div>
-                  <div><dt>Go back</dt><dd>Restore Previous Version</dd></div>
+                  <div><dt>From</dt><dd>Signed release 2.3.0</dd></div>
+                  <div><dt>Hash</dt><dd>Matches the release</dd></div>
+                  <div><dt>Restarts</dt><dd>1, after a crash</dd></div>
                 </dl>
-                <div class="pv__btns"><span class="pv__btn">What's new</span><span class="pv__btn pv__btn--on">Update</span></div>
+                <div class="pv__btns"><span class="pv__btn pv__btn--on">Running</span></div>
               </div>
             </figure>
           </li>
           <li class="mo-pc__step">
-            <h3>Signed releases: a hacked server cannot ship code</h3>
-            <p>Pier shows the publisher's key at install and remembers it. Only releases signed with that key install quietly; an unsigned or foreign release does not install at all.</p>
-            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="Pier refuses an update for the Passwords app because it is not signed with the publisher key remembered at install">
+            <h3>Qualified signature through CryptoPro CSP, and keys you add yourself</h3>
+            <p>GOST certificates of an installed CryptoPro CSP sign CAdES through the certified CSP. A CryptoPro container from a flash drive is added in one step: Pier checks it and copies it into your key store, the original stays where it was.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="Pier lists a CryptoPro CSP certificate and a container added from a flash drive, ready to sign">
               <div class="ui ui-panel pv">
-                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>Update not installed</b></div>
+                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>Signing certificates</b></div>
                 <dl class="pv__rows">
-                  <div><dt>App</dt><dd>Passwords</dd></div>
-                  <div><dt>Publisher key</dt><dd>Remembered at install</dd></div>
-                  <div><dt>This release</dt><dd>Not signed with it</dd></div>
+                  <div><dt>CryptoPro CSP</dt><dd>Personal store, GOST 2012</dd></div>
+                  <div><dt>Added</dt><dd>ivanov.000 from a flash drive</dd></div>
+                  <div><dt>Token</dt><dd>Rutoken, inserted</dd></div>
                 </dl>
-                <div class="pv__btns"><span class="pv__btn pv__btn--on">Keep 1.4.0</span></div>
+                <div class="pv__btns"><span class="pv__btn">Add a container</span><span class="pv__btn pv__btn--on">Sign</span></div>
               </div>
             </figure>
           </li>
@@ -477,8 +477,8 @@
         </div>
         <div class="faq span-6 start-7">
           <div class="faq__item"><h3>Does every visitor need Pier?</h3><p>Yes, installed once by hand. When the epwa:// link goes nowhere, onMissing fires and you offer the download.</p></div>
-          <div class="faq__item"><h3>Is the Windows build ready?</h3><p>It is a preview for x64 and ARM64, installed per user without admin rights. It is not signed yet, so SmartScreen warns, and updates are manual.</p></div>
-                    <div class="faq__item"><h3>Is there a Pier for Linux?</h3><p>Yes, a preview for x86_64: an AppImage for any distribution, a .deb for Ubuntu and Debian and an .rpm for Fedora and openSUSE. It uses WebKitGTK 4.1 from your distribution and updates itself, as on Mac and Windows.</p></div>
+          <div class="faq__item"><h3>Is the Windows build ready?</h3><p>Yes, for x64 and ARM64, installed per user without admin rights, and it updates itself from the same signed release as on Mac and Linux. The installer is not code-signed yet, so SmartScreen warns on the first run.</p></div>
+                    <div class="faq__item"><h3>Is there a Pier for Linux?</h3><p>Yes, for x86_64: an AppImage for any distribution, a .deb for Ubuntu and Debian and an .rpm for Fedora and openSUSE. It uses WebKitGTK 4.1 from your distribution and updates itself, as on Mac and Windows.</p></div>
           <div class="faq__item"><h3>Can an iframe in a Pier app call the bridge?</h3><p>No. It answers only the main frame of your own origin, so an ad frame or a login popup gets an error.</p></div>
           <div class="faq__item"><h3>Is GOST signing in Pier ready for real documents?</h3><p>So far it has been tested on a test container only.</p></div>
           <div class="faq__item"><h3>Where do people find apps?</h3><p><a class="link" href="https://apps.bythe.net">Pier Store</a> is the catalogue Pier installs on first launch.</p></div>
@@ -493,7 +493,7 @@
     <div class="closing__cta close--type">
       <div class="section-head">
         <h2 id="close-h">Download Pier and open your site</h2>
-        <p class="t-small muted close__os"><span><img data-icon="apple" src="assets/icons/apple.svg" alt="" class="ic-ink" width="16" height="16">macOS 14 and later</span><span><img data-icon="windows" src="assets/icons/windows.svg" alt="" width="16" height="16">Windows 10 and 11, preview</span><span><img data-icon="linux-tux" src="assets/icons/linux-tux.svg" alt="" width="16" height="16">Linux x86_64, preview</span></p>
+        <p class="t-small muted close__os"><span><img data-icon="apple" src="assets/icons/apple.svg" alt="" class="ic-ink" width="16" height="16">macOS 14 and later</span><span><img data-icon="windows" src="assets/icons/windows.svg" alt="" width="16" height="16">Windows 10 and 11</span><span><img data-icon="linux-tux" src="assets/icons/linux-tux.svg" alt="" width="16" height="16">Linux x86_64</span></p>
       </div>
       <a class="btn btn--primary btn--xl btn--wide" href="https://github.com/pier-web/pier/releases/latest/download/Pier.dmg" data-download>Download Pier<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
@@ -509,7 +509,7 @@
         <div class="span-2 footer__col"><h3>Downloads</h3><ul><li><a href="https://github.com/pier-web/pier/releases/latest/download/Pier.dmg">macOS</a></li><li><a href="https://github.com/pier-web/pier/releases/latest/download/Pier-Setup-x64.exe">Windows x64</a></li><li><a href="https://github.com/pier-web/pier/releases/latest/download/Pier-Setup-arm64.exe">Windows ARM64</a></li></ul></div>
       </div>
       <div class="footer__legal">
-        <span>&copy; 2026 Pier, version 0.10.0, ePWA API 3.0</span>
+        <span>&copy; 2026 Pier, version 0.12.0, ePWA API 3.0</span>
         <span>Product names and logos are trademarks of their owners</span>
       </div>
     </div>
@@ -520,6 +520,6 @@
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
 <script type="module" src="assets/diagrams/mount.js"></script>
-<script type="module" src="site.js?v=0.10.0-linux2"></script>
+<script type="module" src="site.js?v=0.12.0"></script>
 </body>
 </html>
