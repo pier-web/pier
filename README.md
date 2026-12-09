@@ -9,7 +9,7 @@ Pier превращает сайты в настольные приложени�
 
 **macOS.** Скачайте [Pier.dmg](https://github.com/pier-web/pier/releases/latest/download/Pier.dmg),
 перетащите Pier в «Программы» и откройте его один раз. Pier подписан Developer ID и
-нотаризован Apple — открывается без предупреждений. Нужна macOS 14 или новее, Apple
+нотаризован Apple — открывается без предупреждений. Нужна macOS 12 или новее, Apple
 Silicon или Intel.
 
 **Windows 10 и 11.** Скачайте установщик —
