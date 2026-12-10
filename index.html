@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pier: a desktop runtime for web apps on macOS, Windows and Linux</title>
-<meta name="description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices. Free, version 0.14.0.">
+<meta name="description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices. Free, version 0.14.1.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pier: a desktop runtime for web apps on macOS, Windows and Linux">
 <meta property="og:description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices.">
@@ -92,7 +92,7 @@
             </div>
             <a class="menu-card span-3 start-10" href="#new">
               <div class="panel"><img class="frame__img" src="assets/pier-home-820.png" alt="The Pier window with two installed apps" width="820" height="252" loading="lazy"></div>
-              <span class="t-card">Pier 0.14.0</span>
+              <span class="t-card">Pier 0.14.1</span>
               <span class="t-small muted">Apps at .pier names, no server</span>
             </a>
           </div>
@@ -116,7 +116,7 @@
   <section class="hero hero--split" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
-        <p class="hero__kicker"><span data-dl-note>Version 0.14.0 for macOS 12 and later, 21.8 MB</span></p>
+        <p class="hero__kicker"><span data-dl-note>Version 0.14.1 for macOS 12 and later, 21.9 MB</span></p>
         <h1 id="hero-h">A desktop runtime for your web app</h1>
         <p class="hero__lead">Pier reads the manifest your site already ships and opens it as an app on macOS, Windows and Linux, with the files, ports and devices a browser keeps out of reach.</p>
         <div class="btn-row">
@@ -265,7 +265,7 @@
     <div class="wrap">
       <div class="group">
         <div class="section-head">
-          <h2 id="bridge-h">What your page can reach. <span class="muted">179 methods and 51 events, each behind a permission.</span></h2>
+          <h2 id="bridge-h">What your page can reach. <span class="muted">181 methods and 51 events, each behind a permission.</span></h2>
         </div>
         <div class="grid">
           <article class="card card--row card--open span-6 m-nolift">
@@ -374,6 +374,36 @@
         <h2 id="new-h">What is new in 0.14</h2>
         <ol class="mo-pc__steps">
           <li class="mo-pc__step">
+            <h3>Ping and the ARP table in 0.14.1</h3>
+            <p><code>epwa.net.ping</code> sends an ICMP echo and <code>epwa.net.neighbors</code> reads the system's ARP table, on macOS, Windows and Linux, with no admin rights and behind the same network permission as sockets. LAN Map, a network map at netmap.pier and in Pier Store, uses both and finds devices that answer neither Bonjour nor any open port.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="LAN Map lists a router, a printer and a phone with their MAC addresses">
+              <div class="ui ui-panel pv">
+                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>netmap.pier</b></div>
+                <dl class="pv__rows">
+                  <div><dt>Ping</dt><dd>Hosts that answer ICMP</dd></div>
+                  <div><dt>ARP table</dt><dd>And those silent to ping</dd></div>
+                  <div><dt>Names</dt><dd>From Bonjour and MAC vendor</dd></div>
+                </dl>
+                <div class="pv__btns"><span class="pv__btn pv__btn--on">Rescan</span></div>
+              </div>
+            </figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>One install button for every site, from our CDN</h3>
+            <p>Import <code>https://pier.bythe.net/launch/v1.js</code> instead of copying pier-launch.js into each site: fixes reach you without a redeploy. The first one is already there: visitors on Linux now see the install button too.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="An Open in Pier button shown to a visitor on Linux">
+              <div class="ui ui-panel pv">
+                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>launch/v1.js</b></div>
+                <dl class="pv__rows">
+                  <div><dt>macOS</dt><dd>Open in Pier</dd></div>
+                  <div><dt>Windows</dt><dd>Open in Pier</dd></div>
+                  <div><dt>Linux</dt><dd>Open in Pier, new</dd></div>
+                </dl>
+                <div class="pv__btns"><span class="pv__btn pv__btn--on">Open in Pier</span></div>
+              </div>
+            </figure>
+          </li>
+          <li class="mo-pc__step">
             <h3>A .pier name in one command</h3>
             <p>Run <code>web-runtime publish ./dist --name shop --key publisher.pem</code>. Pier signs the release, claims shop.pier if it is free and hands the files to the zone's seeder, so your computer can go offline. The name belongs to your publisher key, first come first served, with no account. Releases up to 50 MB; the current and the previous one stay online.</p>
             <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="web-runtime publish claims shop.pier and uploads version 1.0.0">
@@ -415,7 +445,7 @@
       <div class="grid grid--top fill">
         <div class="span-5 stack-5">
           <h2 id="code-h">What you add to your site for Pier</h2>
-          <p class="t-lead">A few keys in the manifest you already serve, and one button that opens an epwa:// link through pier-launch.js, one file with no build step.</p>
+          <p class="t-lead">A few keys in the manifest you already serve, and one button that opens an epwa:// link through pier-launch.js, imported from <code>https://pier.bythe.net/launch/v1.js</code> with no build step.</p>
           <ul class="code__facts">
             <li><code>epwa.permissions</code> in the manifest lists what the page may use</li>
             <li><code>onMissing</code> fires when Pier is not installed</li>
@@ -432,7 +462,7 @@
                 <span class="ui-chip ui-chip--plain ui-code__chip" data-code-chip>ES module</span>
               </div>
               <pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1"><span class="k">import</span> { canInstallApp, launchApp }</span>
-<span class="ui-code__ln" data-n="2">  <span class="k">from</span> <span class="s">'./pier-launch.js'</span>;</span>
+<span class="ui-code__ln" data-n="2">  <span class="k">from</span> <span class="s">'https://pier.bythe.net/launch/v1.js'</span>;</span>
 <span class="ui-code__ln" data-n="3"> </span>
 <span class="ui-code__ln" data-n="4"><span class="c">// hidden where Pier cannot run</span></span>
 <span class="ui-code__ln" data-n="5" data-note="Shown only where Pier can run.">button.hidden = !<span class="f">canInstallApp</span>();</span>
@@ -494,7 +524,7 @@
         <div class="span-2 footer__col"><h3>Downloads</h3><ul><li><a href="https://github.com/pier-web/pier/releases/latest/download/Pier.dmg">macOS</a></li><li><a href="https://github.com/pier-web/pier/releases/latest/download/Pier-Setup-x64.exe">Windows x64</a></li><li><a href="https://github.com/pier-web/pier/releases/latest/download/Pier-Setup-arm64.exe">Windows ARM64</a></li></ul></div>
       </div>
       <div class="footer__legal">
-        <span>&copy; 2026 Pier, version 0.14.0, ePWA API 3.0</span>
+        <span>&copy; 2026 Pier, version 0.14.1, ePWA API 3.0</span>
         <span>Product names and logos are trademarks of their owners</span>
       </div>
     </div>
@@ -505,6 +535,6 @@
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
 <script type="module" src="assets/diagrams/mount.js"></script>
-<script type="module" src="site.js?v=0.14.0"></script>
+<script type="module" src="site.js?v=0.14.1"></script>
 </body>
 </html>

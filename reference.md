@@ -1013,6 +1013,35 @@ Permission
 Errors
 : `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
 
+#### `epwa.net.ping`
+
+Send one ICMP echo request and wait for the reply. A timeout is {alive:false}, not an error; the page runs its own concurrency (up to 128 in flight).
+
+Parameters
+: `host`: string, `timeout`?: number = `1`
+
+Result
+: { alive: boolean, rtt?: number, address?: string }
+
+Permission
+: `network`
+
+Errors
+: `E_BAD_PARAMS`, `E_DENIED`, `E_UNAVAILABLE`
+
+#### `epwa.net.neighbors`
+
+The system's IPv4 neighbor (ARP) table: address and MAC of hosts this computer talked to recently. Read-only; incomplete, broadcast and multicast entries are skipped. Ping a subnet first to fill it.
+
+Result
+: { neighbors: [NetNeighbor](#netneighbor)[] }
+
+Permission
+: `network`
+
+Errors
+: `E_DENIED`, `E_UNAVAILABLE`
+
 ### `serial.*`
 
 Serial ports (USB adapters, Arduino); the user picks the port, or the manifest declares it.
@@ -2658,6 +2687,17 @@ A Bonjour service instance found by net.browse.
 | `name` | string | yes |
 | `type` | string | yes |
 | `domain` | string | yes |
+
+### NetNeighbor
+
+A neighbor from the system ARP table (net.neighbors).
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `address` | string | yes |
+| `mac` | string | yes |
+| `interface` | string | no |
+| `state` | string | no |
 
 ### SerialPort
 

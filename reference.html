@@ -69,6 +69,7 @@
     <a class="lvl3" href="#statentry">StatEntry</a>
     <a class="lvl3" href="#netstatus">NetStatus</a>
     <a class="lvl3" href="#netservice">NetService</a>
+    <a class="lvl3" href="#netneighbor">NetNeighbor</a>
     <a class="lvl3" href="#serialport">SerialPort</a>
     <a class="lvl3" href="#usbdevice">UsbDevice</a>
     <a class="lvl3" href="#usbfilter">UsbFilter</a>
@@ -360,6 +361,12 @@
 <h4 id="epwa-net-sendfile"><code>epwa.net.sendFile</code></h4>
 <p>Stream a file, or a byte range of it, into an open TCP socket natively — the bytes never cross the bridge (HTTP bodies, Range responses).</p>
 <dl><dt>Parameters</dt><dd><code>socket</code>: string, <code>handle</code>?: handle, <code>path</code>?: string, <code>offset</code>?: integer = <code>0</code>, <code>length</code>?: integer</dd><dt>Result</dt><dd>{ sent: integer }</dd><dt>Permission</dt><dd><code>network</code></dd><dt>Errors</dt><dd><code>E_BAD_PARAMS</code>, <code>E_DENIED</code>, <code>E_UNAVAILABLE</code></dd></dl>
+<h4 id="epwa-net-ping"><code>epwa.net.ping</code></h4>
+<p>Send one ICMP echo request and wait for the reply. A timeout is {alive:false}, not an error; the page runs its own concurrency (up to 128 in flight).</p>
+<dl><dt>Parameters</dt><dd><code>host</code>: string, <code>timeout</code>?: number = <code>1</code></dd><dt>Result</dt><dd>{ alive: boolean, rtt?: number, address?: string }</dd><dt>Permission</dt><dd><code>network</code></dd><dt>Errors</dt><dd><code>E_BAD_PARAMS</code>, <code>E_DENIED</code>, <code>E_UNAVAILABLE</code></dd></dl>
+<h4 id="epwa-net-neighbors"><code>epwa.net.neighbors</code></h4>
+<p>The system's IPv4 neighbor (ARP) table: address and MAC of hosts this computer talked to recently. Read-only; incomplete, broadcast and multicast entries are skipped. Ping a subnet first to fill it.</p>
+<dl><dt>Result</dt><dd>{ neighbors: <a href="#netneighbor">NetNeighbor</a>[] }</dd><dt>Permission</dt><dd><code>network</code></dd><dt>Errors</dt><dd><code>E_DENIED</code>, <code>E_UNAVAILABLE</code></dd></dl>
 <h3 id="serial"><code>serial.*</code></h3>
 <p>Serial ports (USB adapters, Arduino); the user picks the port, or the manifest declares it.</p>
 <p>Needs <code>serial</code> in the manifest.</p>
@@ -728,6 +735,9 @@
 <h3 id="netservice">NetService</h3>
 <p>A Bonjour service instance found by net.browse.</p>
 <div class="table-scroll"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th></tr></thead><tbody><tr><td><code>name</code></td><td>string</td><td>yes</td></tr><tr><td><code>type</code></td><td>string</td><td>yes</td></tr><tr><td><code>domain</code></td><td>string</td><td>yes</td></tr></tbody></table></div>
+<h3 id="netneighbor">NetNeighbor</h3>
+<p>A neighbor from the system ARP table (net.neighbors).</p>
+<div class="table-scroll"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th></tr></thead><tbody><tr><td><code>address</code></td><td>string</td><td>yes</td></tr><tr><td><code>mac</code></td><td>string</td><td>yes</td></tr><tr><td><code>interface</code></td><td>string</td><td>no</td></tr><tr><td><code>state</code></td><td>string</td><td>no</td></tr></tbody></table></div>
 <h3 id="serialport">SerialPort</h3>
 <div class="table-scroll"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>yes</td></tr><tr><td><code>name</code></td><td>string</td><td>yes</td></tr><tr><td><code>vendorId</code></td><td>integer</td><td>no</td></tr><tr><td><code>productId</code></td><td>integer</td><td>no</td></tr><tr><td><code>serialNumber</code></td><td>string</td><td>no</td></tr></tbody></table></div>
 <h3 id="usbdevice">UsbDevice</h3>
