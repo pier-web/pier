@@ -8,11 +8,11 @@ const FILES = {
   linux: `${RELEASES}/download/Pier-linux-x86_64.AppImage`,
 };
 const NOTES = {
-  macos: 'Version 0.12.3 for macOS 12 and later, 9.0 MB',
-  'windows-x64': 'Version 0.12.3 for Windows 10 and 11, x64',
-  'windows-arm64': 'Version 0.12.3 for Windows 10 and 11, ARM64',
-  linux: 'Version 0.12.3 for Linux x86_64, AppImage; .deb and .rpm on the release page',
-  other: 'Version 0.12.3 for macOS, Windows and Linux',
+  macos: 'Version 0.13.0 for macOS 12 and later, 19.4 MB',
+  'windows-x64': 'Version 0.13.0 for Windows 10 and 11, x64',
+  'windows-arm64': 'Version 0.13.0 for Windows 10 and 11, ARM64',
+  linux: 'Version 0.13.0 for Linux x86_64, AppImage; .deb and .rpm on the release page',
+  other: 'Version 0.13.0 for macOS, Windows and Linux',
 };
 
 /** 'macos', 'windows', 'linux' или '' — по platform, а UA только если platform пуст.
