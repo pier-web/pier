@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Show HN: Pier, a 9 MB desktop runtime that gives web apps USB, serial and printers</title>
+<meta name="description" content="Pier opens a site with a web app manifest as a desktop app on macOS, Windows and Linux, using the system webview. What it does, how the permissions work, and what is still risky.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Show HN: Pier, a desktop runtime for web apps">
+<meta property="og:description" content="Your site's manifest becomes a desktop app with files, ports, printers and devices. System webview, no Chromium, no signing certificate.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<style>
+/* Отдельная длинная страница для читателей Hacker News: текст важнее витрины, поэтому
+   без системы раскладки лендинга — только его палитра и шрифты. */
+:root {
+  --bg: #ffffff; --surface: #f4f4f4; --ink: #111111; --muted: #6b6b6b; --line: #e4e4e4;
+  --accent: #1a4be0;
+  --text: "Geist", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.62 var(--text); }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+.bar { border-bottom: 1px solid var(--line); }
+.bar__in, main, footer { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+.bar__in { display: flex; align-items: center; gap: 20px; height: 56px; font-size: 15px; }
+.logo { display: flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 600; }
+.bar__in .sp { flex: 1; }
+.bar__in a.plain { color: var(--muted); text-decoration: none; }
+.bar__in a.plain:hover { color: var(--ink); }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; background: var(--accent); color: #fff;
+  text-decoration: none; font-weight: 500; font-size: 15px; border-radius: 2px; }
+.btn:hover { background: #143bb3; }
+.btn--ghost { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.btn--ghost:hover { background: var(--surface); }
+header.hn { padding: 56px 0 8px; }
+.kicker { font: 500 13px/1 var(--mono); color: var(--muted); letter-spacing: .02em; margin: 0 0 18px; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.08; letter-spacing: -0.035em; font-weight: 600; margin: 0 0 20px; }
+.lead { font-size: 20px; line-height: 1.5; color: #2a2a2a; margin: 0 0 28px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.note { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
+figure { margin: 40px 0; }
+figure img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+h2 { font-size: 26px; line-height: 1.2; letter-spacing: -0.025em; font-weight: 600; margin: 56px 0 14px; }
+h3 { font-size: 18px; margin: 28px 0 8px; font-weight: 600; }
+p { margin: 0 0 16px; }
+ul { padding-left: 22px; margin: 0 0 18px; }
+li { margin: 6px 0; }
+li::marker { color: var(--muted); }
+code { font: 0.88em/1 var(--mono); background: var(--surface); padding: 2px 5px; border-radius: 2px; }
+pre { max-width: 100%; font: 14px/1.55 var(--mono); background: #111; color: #eaeaea; padding: 18px 20px; overflow-x: auto; margin: 0 0 18px; border-radius: 2px; }
+pre code { background: none; padding: 0; font-size: inherit; }
+pre .c { color: #8a8a8a; }
+.tbl { overflow-x: auto; margin: 4px 0 20px; }
+.tbl table { margin: 0; min-width: 560px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 4px 0 20px; }
+th, td { text-align: left; padding: 9px 10px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; }
+td:first-child { color: var(--muted); white-space: nowrap; padding-right: 16px; }
+.callout { background: var(--surface); padding: 18px 20px; margin: 0 0 18px; }
+.callout p:last-child { margin: 0; }
+.ask { border-left: 3px solid var(--accent); padding: 4px 0 4px 18px; margin: 0 0 18px; }
+footer { padding: 48px 24px 64px; margin-top: 64px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+footer .row { justify-content: space-between; }
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .bar__in a.plain { display: none; }
+  .lead { font-size: 18px; }
+  td:first-child { white-space: normal; }
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar__in">
+    <a class="logo" href="./"><img src="assets/pier-icon-64.png" alt="" width="22" height="22">Pier</a>
+    <span class="sp"></span>
+    <a class="plain" href="reference.html">Reference</a>
+    <a class="plain" href="https://github.com/pier-web/pier">GitHub</a>
+    <a class="btn" href="https://github.com/pier-web/pier/releases/latest/download/Pier.dmg" data-download>Download</a>
+  </div>
+</div>
+
+<main>
+  <header class="hn">
+    <p class="kicker">Show HN</p>
+    <h1>Pier: your web app as a desktop app, with USB, serial ports and printers</h1>
+    <p class="lead">Pier is a small desktop runtime. It reads the web app manifest your site already serves and opens the site as a real app on macOS, Windows and Linux, with access to the files, ports and devices that browsers keep out of reach. It uses the system webview, so there is no Chromium to ship.</p>
+    <div class="row">
+      <a class="btn" href="https://github.com/pier-web/pier/releases/latest/download/Pier.dmg" data-download>Download Pier</a>
+      <a class="btn btn--ghost" href="./">The product page</a>
+    </div>
+    <p class="note" data-dl-note>Version 0.12.3 for macOS, Windows and Linux</p>
+  </header>
+
+  <figure>
+    <img src="pier-home.png" alt="The Pier window with installed apps" loading="lazy">
+    <figcaption>Pier itself. Each app you install from it gets its own window, Dock or taskbar icon and menu.</figcaption>
+  </figure>
+
+  <h2>Why I built it</h2>
+  <p>I write software that talks to hardware: barcode scanners, label printers, scales, signing tokens. On the web, most of that is either Chromium-only (WebUSB, WebSerial, WebHID) or not there at all (raw printing, TCP to a device on the LAN, OS keychains). Browser vendors have their own reasons to keep PWAs a step behind native apps, and I don't expect that to change.</p>
+  <p>The usual answer is Electron, which means a full copy of Chromium in every app, your own code signing on two platforms, an update server and a release pipeline. For a team whose product is a website, that's a second product to maintain.</p>
+  <p>Pier is the other way round: one runtime, installed once, and every site with a manifest becomes an app. Your deploy is the release. If you push a fix to the site, the desktop app has it on the next launch.</p>
+
+  <h2>What a page can reach</h2>
+  <p>The bridge is <code>window.epwa</code>: 179 methods and 51 events, the same on all three platforms. Briefly:</p>
+  <ul>
+    <li><b>Devices.</b> Serial, USB, HID, Bluetooth LE and MIDI, always through a picker where the person chooses the device.</li>
+    <li><b>Printing.</b> Raw bytes to a printer, for example ZPL to a thermal label printer, with no print dialog in between.</li>
+    <li><b>Network.</b> HTTP without CORS, plus TCP and UDP sockets to devices on the LAN, such as a router, a NAS or a cash register.</li>
+    <li><b>Files.</b> System open and save panels; the page works with the files the person picked, not the disk.</li>
+    <li><b>Desktop.</b> Native menus, Dock and taskbar badges, notifications with buttons and a reply field, power management, launch at login.</li>
+    <li><b>Keys.</b> Touch ID and Windows Hello, FIDO2 security keys, secrets in the system keychain, GOST signatures through CryptoPro CSP.</li>
+  </ul>
+  <p>The full list is in the <a href="reference.html">reference</a>; it is generated from a machine-readable spec, so it matches what ships.</p>
+
+  <h2>What you add to your site</h2>
+  <p>A few keys in the manifest you already serve. A page gets only what it declares:</p>
+<pre><code>{
+  "name": "Warehouse",
+  "start_url": "/",
+  "display": "standalone",
+  "epwa": {
+    "permissions": ["hid", "printers", "files"]
+  }
+}</code></pre>
+  <p>And one button. <code>pier-launch.js</code> is a single file with no build step; it opens an <code>epwa://</code> link that installs the app on first use and opens it after that:</p>
+<pre><code>import { canInstallApp, launchApp } from './pier-launch.js';
+
+button.hidden = !canInstallApp();      <span class="c">// hidden where Pier can't run, e.g. on phones</span>
+button.onclick = () => launchApp({
+  manifest: '/manifest.webmanifest',
+  handoff: { order: current.id },      <span class="c">// state the app opens with</span>
+  onMissing: () => offerPier(),        <span class="c">// Pier isn't installed: offer the download</span>
+});</code></pre>
+  <p>On macOS, <code>web-runtime check &lt;url&gt;</code> lints the manifest before you publish.</p>
+
+  <h2>Before you close the tab: security</h2>
+  <p>"A website with access to my USB ports" is the first objection, so here is how Pier limits it:</p>
+  <ul>
+    <li>A method the manifest doesn't declare returns <code>E_DENIED</code>. The person sees the permission list when installing.</li>
+    <li>The bridge answers only the top frame of the app's own origin. An ad iframe or a login popup gets an error.</li>
+    <li>The person picks every device and every file. The page can't enumerate the disk or the USB bus on its own.</li>
+    <li>A signing request shows who asks, which certificate, the size and the SHA-256 of the data. The PIN is typed in Pier, not in the page.</li>
+    <li>Listening sockets bind to loopback unless the page asks otherwise and has the permission.</li>
+    <li>Apps can ship as signed releases. The publisher's key is pinned at install, and an update signed with another key is refused; the app keeps running the copy it has.</li>
+  </ul>
+
+  <h2>What is still risky</h2>
+  <p>I'd rather list these myself:</p>
+  <ul>
+    <li><b>XSS becomes worse.</b> A script injected into your page gets your permissions. Signed releases help, because the app then runs only the files you signed, but you still want a strict CSP (<code>script-src 'self'; object-src 'none'; base-uri 'none'</code>).</li>
+    <li><b>The network permission is broad.</b> It is shown once at install and covers HTTP without CORS and sockets to the local network. Treat it like a native app's network access.</li>
+    <li><b>Install detection is a heuristic.</b> <code>launchApp</code> waits about 1.5 s to see whether the browser lost focus to Pier. It can misfire while the browser shows its own "Open Pier?" prompt.</li>
+    <li><b>Two engine families.</b> WebKit on macOS and Linux, Chromium-based WebView2 on Windows. You test on both, as you do for Safari and Chrome.</li>
+    <li><b>The Windows installer isn't code-signed yet</b>, so SmartScreen warns on the first run.</li>
+    <li><b>GOST signing</b> has been tested only on a test container so far.</li>
+  </ul>
+
+  <h2>How it compares</h2>
+  <div class="tbl">
+  <table>
+    <tr><th></th><th>Pier</th><th>Electron or Tauri</th><th>Installed PWA</th></tr>
+    <tr><td>Per app</td><td>A manifest</td><td>A binary to build, sign and update</td><td>A manifest</td></tr>
+    <tr><td>Engine</td><td>System webview</td><td>Bundled Chromium, or system webview (Tauri)</td><td>The browser's</td></tr>
+    <tr><td>Hardware</td><td>Serial, USB, HID, BLE, raw printing, sockets</td><td>Anything, through native code you write</td><td>Chromium only, no printing or sockets</td></tr>
+    <tr><td>Updates</td><td>Your deploy</td><td>Your update server</td><td>Your deploy</td></tr>
+    <tr><td>The user installs</td><td>Pier once</td><td>Each app</td><td>Nothing</td></tr>
+  </table>
+  </div>
+  <p>The honest cost is the last row: every user installs Pier once. When the <code>epwa://</code> link goes nowhere, <code>onMissing</code> fires and you offer the download. If you need anything native beyond the bridge, Electron or Tauri is the right tool; Pier deliberately never runs native code supplied by a site.</p>
+
+  <h2>Details people usually ask about</h2>
+  <ul>
+    <li><b>Platforms.</b> macOS 12 and later (9.0 MB), Windows 10 and 11 on x64 and ARM64 (per-user install, no admin rights), Linux x86_64 as an AppImage, .deb and .rpm on WebKitGTK 4.1.</li>
+    <li><b>No developer account.</b> On macOS each app bundle is built on the user's machine and signed ad hoc, so you don't need an Apple Developer ID to publish.</li>
+    <li><b>Implementation.</b> Swift on macOS, Rust on Windows and Linux, with the bridge spec shared between them.</li>
+    <li><b>Finding apps.</b> Pier Store is a catalogue that Pier installs on first launch. You add an app with a pull request, and the only apps it refuses are outright criminal ones.</li>
+    <li><b>Price.</b> Pier is free.</li>
+  </ul>
+
+  <h2>What I'd like feedback on</h2>
+  <div class="ask">
+    <p>Is the permission model enough for you to point your users at it? If you build for hardware (POS terminals, lab equipment, 3D printers, label printers), what is missing from the bridge? And if you tried it, where did it break?</p>
+  </div>
+  <p>The <a href="reference.html">reference</a> has every method, and the <a href="https://github.com/pier-web/pier">GitHub repository</a> takes issues.</p>
+
+  <div class="row" style="margin-top:32px">
+    <a class="btn" href="https://github.com/pier-web/pier/releases/latest/download/Pier.dmg" data-download>Download Pier</a>
+    <a class="btn btn--ghost" href="https://github.com/pier-web/pier/releases/latest/download/Pier-Setup-x64.exe">Windows x64</a>
+    <a class="btn btn--ghost" href="https://github.com/pier-web/pier/releases/latest/download/Pier-Setup-arm64.exe">Windows ARM64</a>
+    <a class="btn btn--ghost" href="https://github.com/pier-web/pier/releases/latest/download/Pier-linux-x86_64.AppImage">Linux</a>
+  </div>
+</main>
+
+<footer>
+  <div class="row">
+    <span>&copy; 2026 Pier, version 0.12.3, ePWA API 3.0</span>
+    <span><a href="./">Product page</a> · <a href="reference.html">Reference</a> · <a href="https://github.com/pier-web/pier">GitHub</a></span>
+  </div>
+</footer>
+
+<script type="module" src="site.js?v=0.12.3"></script>
+</body>
+</html>
