@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pier: a desktop runtime for web apps on macOS, Windows and Linux</title>
-<meta name="description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices. Free, version 0.13.0.">
+<meta name="description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices. Free, version 0.14.0.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pier: a desktop runtime for web apps on macOS, Windows and Linux">
 <meta property="og:description" content="Pier opens a site with a web app manifest as a desktop app, with access to files, printers, USB and serial devices.">
@@ -92,7 +92,7 @@
             </div>
             <a class="menu-card span-3 start-10" href="#new">
               <div class="panel"><img class="frame__img" src="assets/pier-home-820.png" alt="The Pier window with two installed apps" width="820" height="252" loading="lazy"></div>
-              <span class="t-card">Pier 0.13.0</span>
+              <span class="t-card">Pier 0.14.0</span>
               <span class="t-small muted">Apps at .pier names, no server</span>
             </a>
           </div>
@@ -116,7 +116,7 @@
   <section class="hero hero--split" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
-        <p class="hero__kicker"><span data-dl-note>Version 0.13.0 for macOS 12 and later, 19.4 MB</span></p>
+        <p class="hero__kicker"><span data-dl-note>Version 0.14.0 for macOS 12 and later, 21.8 MB</span></p>
         <h1 id="hero-h">A desktop runtime for your web app</h1>
         <p class="hero__lead">Pier reads the manifest your site already ships and opens it as an app on macOS, Windows and Linux, with the files, ports and devices a browser keeps out of reach.</p>
         <div class="btn-row">
@@ -371,35 +371,35 @@
   <section class="section ground-inverse" id="new" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="new-h">
     <div class="wrap mo-pc__grid">
       <div class="mo-pc__text">
-        <h2 id="new-h">What is new in 0.13</h2>
+        <h2 id="new-h">What is new in 0.14</h2>
         <ol class="mo-pc__steps">
           <li class="mo-pc__step">
-            <h3>Publish an app without a domain or a server</h3>
-            <p>An app can live at a name in the .pier zone, such as hello.pier. People install it from Pier as usual, and the files come peer to peer from whoever seeds them, so the app keeps working when your server is gone. The same names open in the Engarde client.</p>
-            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="Pier installs hello.pier: the name is found in the .pier zone and the app arrives peer to peer, with no server of its own">
+            <h3>A .pier name in one command</h3>
+            <p>Run <code>web-runtime publish ./dist --name shop --key publisher.pem</code>. Pier signs the release, claims shop.pier if it is free and hands the files to the zone's seeder, so your computer can go offline. The name belongs to your publisher key, first come first served, with no account. Releases up to 50 MB; the current and the previous one stay online.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="web-runtime publish claims shop.pier and uploads version 1.0.0">
               <div class="ui ui-panel pv">
-                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>hello.pier</b></div>
+                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>publish shop.pier</b></div>
                 <dl class="pv__rows">
-                  <div><dt>Name</dt><dd>Registered in the .pier zone</dd></div>
-                  <div><dt>Files</dt><dd>Peer to peer, 6 files</dd></div>
-                  <div><dt>Server</dt><dd>None</dd></div>
+                  <div><dt>Name</dt><dd>Claimed by your key</dd></div>
+                  <div><dt>Release</dt><dd>1.0.0, signed, 6 files</dd></div>
+                  <div><dt>Seeded by</dt><dd>The .pier registry</dd></div>
                 </dl>
-                <div class="pv__btns"><span class="pv__btn pv__btn--on">Install</span></div>
+                <div class="pv__btns"><span class="pv__btn pv__btn--on">https://shop.pier</span></div>
               </div>
             </figure>
           </li>
           <li class="mo-pc__step">
-            <h3>Only the files you signed, even from strangers</h3>
-            <p>A .pier name is tied to your publisher key when it is registered. Pier checks every file against your signed release, so a copy swapped by someone else's seeder is refused and the app keeps the version it has. Anything outside the release gets a local 404, without going to the network. Needs macOS 14 or later.</p>
-            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="Pier refuses an update of hello.pier signed with another key and keeps version 1.0.1">
+            <h3>Found even when the zone's server is not</h3>
+            <p>Every .pier name is also stored in the BitTorrent Mainline DHT, signed by the zone key, and seeders announce what they hold there. When the zone's resolver is blocked or down, Pier finds the app and its seeders through the DHT and checks the same signatures. Your own Pier never announces itself.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="Pier resolves hello.pier through the DHT when the zone's DNS does not answer">
               <div class="ui ui-panel pv">
-                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>hello.pier · update</b></div>
+                <div class="pv__head"><img src="assets/pier-icon-64.png" alt="" width="24" height="24"><b>hello.pier</b></div>
                 <dl class="pv__rows">
-                  <div><dt>Offered</dt><dd>1.0.2, another key</dd></div>
-                  <div><dt>Result</dt><dd>Refused</dd></div>
-                  <div><dt>Running</dt><dd>1.0.1, your signature</dd></div>
+                  <div><dt>Zone DNS</dt><dd>No answer</dd></div>
+                  <div><dt>DHT record</dt><dd>Signed by the zone</dd></div>
+                  <div><dt>Files</dt><dd>From a seeder found by hash</dd></div>
                 </dl>
-                <div class="pv__btns"><span class="pv__btn pv__btn--on">Kept 1.0.1</span></div>
+                <div class="pv__btns"><span class="pv__btn pv__btn--on">Install</span></div>
               </div>
             </figure>
           </li>
@@ -494,7 +494,7 @@
         <div class="span-2 footer__col"><h3>Downloads</h3><ul><li><a href="https://github.com/pier-web/pier/releases/latest/download/Pier.dmg">macOS</a></li><li><a href="https://github.com/pier-web/pier/releases/latest/download/Pier-Setup-x64.exe">Windows x64</a></li><li><a href="https://github.com/pier-web/pier/releases/latest/download/Pier-Setup-arm64.exe">Windows ARM64</a></li></ul></div>
       </div>
       <div class="footer__legal">
-        <span>&copy; 2026 Pier, version 0.13.0, ePWA API 3.0</span>
+        <span>&copy; 2026 Pier, version 0.14.0, ePWA API 3.0</span>
         <span>Product names and logos are trademarks of their owners</span>
       </div>
     </div>
@@ -505,6 +505,6 @@
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
 <script type="module" src="assets/diagrams/mount.js"></script>
-<script type="module" src="site.js?v=0.13.0"></script>
+<script type="module" src="site.js?v=0.14.0"></script>
 </body>
 </html>

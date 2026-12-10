@@ -70,3 +70,6 @@ main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid { posit
   main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid { position: static; height: auto; }
   [data-moment="pinned-chapters"] .mo-pc__step p, [data-moment="pinned-chapters"] .mo-pc__visual { transition: none !important; }
 }
+
+/* команда в тексте главы (0.14, publish) — переносится, а не выталкивает колонку */
+.mo-pc__step p code { overflow-wrap: anywhere; }
